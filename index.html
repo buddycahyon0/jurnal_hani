@@ -1,1687 +1,365 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Belajar Seru TK A</title>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#56ccf2">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Belajar TK A">
-<link rel="apple-touch-icon" href="./icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Naskh+Arabic:wght@700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
-<style>
-:root {
-  --sky1: #4facfe;
-  --sky2: #b6fbff;
-  --card: #ffffff;
-  --ink: #34285c;
-  --grass1: #8ce99a;
-  --grass2: #51cf66;
-  --ok: #2bb673;
-  --no: #ff6b6b;
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --sky1: #161842;
-    --sky2: #2f327d;
-    --card: #2c2759;
-    --ink: #fff6db;
-    --grass1: #2b8a57;
-    --grass2: #1f6b43;
-  }
-}
-
-* {
-  box-sizing: border-box;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-}
-
-html, body {
-  margin: 0;
-  min-height: 100%;
-  color: var(--ink);
-  font-family: "Fredoka", "Comic Sans MS", system-ui, sans-serif;
-  font-weight: 600;
-  overflow-x: hidden;
-}
-
-body {
-  background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 78%);
-  background-attachment: fixed;
-  min-height: 100vh;
-}
-
-.arab {
-  font-family: "Noto Naskh Arabic", "Traditional Arabic", serif;
-  line-height: 1.35;
-}
-
-/* ====== DEKORASI LATAR BELAKANG ====== */
-.scenery {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.sun {
-  position: absolute;
-  top: 22px;
-  right: 22px;
-  width: 78px;
-  height: 78px;
-  animation: spinSlow 28s linear infinite;
-}
-
-@keyframes spinSlow {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-.hill-back {
-  position: absolute;
-  left: -15%;
-  right: -15%;
-  bottom: 42px;
-  height: 155px;
-  background: var(--grass1);
-  border-radius: 55% 45% 0 0 / 85px 75px 0 0;
-}
-
-.hill-front {
-  position: absolute;
-  left: -10%;
-  right: -10%;
-  bottom: -25px;
-  height: 130px;
-  background: var(--grass2);
-  border-radius: 45% 55% 0 0 / 65px 80px 0 0;
-  box-shadow: inset 0 10px 0 rgba(255,255,255,0.28);
-}
-
-.rainbow {
-  position: absolute;
-  top: 48px;
-  left: -60px;
-  width: 340px;
-  height: 170px;
-  opacity: 0.45;
-  transform: rotate(-12deg);
-}
-
-.balloon {
-  position: absolute;
-  top: 15%;
-  right: 12%;
-  width: 56px;
-  animation: floatBalloon 7s ease-in-out infinite;
-}
-
-@keyframes floatBalloon {
-  0%, 100% { transform: translateY(0) rotate(-4deg); }
-  50% { transform: translateY(-18px) rotate(4deg); }
-}
-
-.landscape-props {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 165px;
-  pointer-events: none;
-}
-
-.fence-strip {
-  position: absolute;
-  bottom: 16px;
-  left: 0;
-  right: 0;
-  height: 34px;
-  background-image: repeating-linear-gradient(
-    90deg,
-    #fff3e0 0px,
-    #fff3e0 14px,
-    #e6ccb2 14px,
-    #e6ccb2 18px,
-    transparent 18px,
-    transparent 34px
-  );
-  opacity: 0.85;
-}
-
-.fence-rail {
-  position: absolute;
-  bottom: 28px;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: #f5ebe0;
-  box-shadow: 0 3px 0 rgba(0,0,0,0.12);
-}
-
-.flowers-deco {
-  position: absolute;
-  bottom: 12px;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  padding: 0 12px;
-  font-size: 32px;
-}
-
-.cloud {
-  position: absolute;
-  opacity: 0.92;
-  animation: drift 42s linear infinite;
-}
-.cloud.c1 { top: 7%; width: 110px; }
-.cloud.c2 { top: 20%; width: 85px; animation-duration: 58s; animation-delay: -22s; }
-.cloud.c3 { top: 34%; width: 70px; animation-duration: 48s; animation-delay: -10s; opacity: 0.65; }
-
-@keyframes drift {
-  from { transform: translateX(-140px); }
-  to { transform: translateX(calc(100vw + 140px)); }
-}
-
-.helicopter {
-  position: absolute;
-  top: 28%;
-  width: 92px;
-  animation: flyHeli 22s linear infinite;
-}
-
-.heli-rotor {
-  transform-origin: 48px 14px;
-  animation: spinRotor 0.14s linear infinite;
-}
-
-@keyframes spinRotor {
-  0%, 100% { transform: scaleX(1); }
-  50% { transform: scaleX(0.15); }
-}
-
-@keyframes flyHeli {
-  0% { transform: translate(-120px, 0px) rotate(4deg); }
-  25% { transform: translate(28vw, -14px) rotate(2deg); }
-  50% { transform: translate(60vw, 6px) rotate(5deg); }
-  75% { transform: translate(92vw, -10px) rotate(2deg); }
-  100% { transform: translate(calc(100vw + 120px), 0px) rotate(4deg); }
-}
-
-/* ====== KONTEN UTAMA ====== */
-main {
-  position: relative;
-  z-index: 1;
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 14px 16px 120px;
-}
-
-button {
-  font: inherit;
-  color: inherit;
-  border: 0;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-/* ====== MASKOT BURUNG HANTU SVG ====== */
-.mascot-wrap {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin: 2px 0 6px;
-}
-
-.speech-bubble {
-  background: #ffffff;
-  color: #34285c;
-  padding: 6px 16px;
-  border-radius: 99px;
-  font-size: 13px;
-  font-weight: 700;
-  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-  margin-bottom: 6px;
-  position: relative;
-  animation: bob 3s ease-in-out infinite;
-}
-
-.speech-bubble::after {
-  content: '';
-  position: absolute;
-  bottom: -7px;
-  left: 50%;
-  transform: translateX(-50%);
-  border-width: 8px 8px 0;
-  border-style: solid;
-  border-color: #ffffff transparent transparent;
-}
-
-.owl-svg {
-  width: 96px;
-  height: 96px;
-  filter: drop-shadow(0 6px 0 rgba(0,0,0,0.16));
-  animation: owlIdle 2.6s ease-in-out infinite;
-  cursor: pointer;
-  transition: transform 0.2s;
-}
-
-.owl-svg:active {
-  transform: scale(0.92);
-}
-
-.owl-svg.talking {
-  animation: owlTalk 0.45s ease-in-out infinite alternate;
-}
-
-.owl-svg.happy {
-  animation: owlJump 0.6s cubic-bezier(0.28, 0.84, 0.42, 1) infinite;
-}
-
-@keyframes owlIdle {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-7px) rotate(-3deg); }
-}
-
-@keyframes owlTalk {
-  0% { transform: scale(1) rotate(-3deg); }
-  100% { transform: scale(1.07) rotate(3deg); }
-}
-
-@keyframes owlJump {
-  0%, 100% { transform: translateY(0) scale(1); }
-  50% { transform: translateY(-16px) scale(1.1); }
-}
-
-/* ====== HEADER & TAB ====== */
-.logo {
-  text-align: center;
-  margin-bottom: 6px;
-}
-
-.logo h1 {
-  margin: 0;
-  font-size: 36px;
-  line-height: 1.08;
-  color: #fff;
-  text-shadow: 0 4px 0 #2b5885, 0 8px 16px rgba(0,0,0,0.22);
-  letter-spacing: 0.5px;
-}
-
-.tabs {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin-top: 14px;
-}
-
-.tab {
-  background: rgba(255,255,255,0.88);
-  color: #34285c;
-  border-radius: 99px;
-  padding: 10px 16px;
-  font-size: 15px;
-  font-weight: 700;
-  box-shadow: 0 5px 0 rgba(0,0,0,0.18);
-  transition: transform 0.12s, background 0.2s;
-}
-
-.tab:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 rgba(0,0,0,0.18);
-}
-
-.tab.on {
-  background: linear-gradient(180deg, #ff926b 0%, #ff6b4a 100%);
-  color: #fff;
-  box-shadow: 0 5px 0 #c24125;
-  text-shadow: 0 2px 0 rgba(0,0,0,0.2);
-}
-
-/* ====== KARTU TOPIK ====== */
-.grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-top: 18px;
-}
-
-.topic {
-  position: relative;
-  border-radius: 30px;
-  padding: 22px 12px 18px;
-  text-align: center;
-  color: #fff;
-  background: linear-gradient(155deg, var(--c) 0%, var(--d) 100%);
-  box-shadow: 0 8px 0 var(--d), 0 14px 24px rgba(0,0,0,0.24);
-  border: 4px solid rgba(255,255,255,0.45);
-  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
-  overflow: hidden;
-}
-
-.topic:nth-child(odd) { transform: rotate(-1.5deg); }
-.topic:nth-child(even) { transform: rotate(1.5deg); }
-
-.topic::before {
-  content: '';
-  position: absolute;
-  top: -24px;
-  right: -24px;
-  width: 85px;
-  height: 85px;
-  background: rgba(255,255,255,0.2);
-  border-radius: 50%;
-}
-
-.topic::after {
-  content: '';
-  position: absolute;
-  top: 6px;
-  left: 14px;
-  right: 14px;
-  height: 14px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.35), transparent);
-  border-radius: 99px;
-}
-
-.topic:active {
-  transform: translateY(6px) scale(0.97) rotate(0deg);
-  box-shadow: 0 2px 0 var(--d);
-}
-
-.topic-tag {
-  display: inline-block;
-  background: rgba(0,0,0,0.2);
-  padding: 2px 10px;
-  border-radius: 99px;
-  font-size: 11px;
-  letter-spacing: 0.4px;
-  margin-bottom: 4px;
-}
-
-.topic .ic {
-  display: block;
-  font-size: 66px;
-  filter: drop-shadow(0 6px 0 rgba(0,0,0,0.22));
-  animation: bob 3s ease-in-out infinite;
-}
-
-@keyframes bob {
-  50% { transform: translateY(-7px) rotate(-4deg); }
-}
-
-.topic:nth-child(2) .ic { animation-delay: -0.7s; }
-.topic:nth-child(3) .ic { animation-delay: -1.4s; }
-.topic:nth-child(4) .ic { animation-delay: -2s; }
-
-.topic b {
-  display: block;
-  font-size: 18px;
-  margin-top: 6px;
-  line-height: 1.18;
-  text-shadow: 0 2px 0 rgba(0,0,0,0.22);
-}
-
-.topic small {
-  display: block;
-  font-size: 12px;
-  opacity: 0.92;
-  margin-top: 3px;
-}
-
-/* ====== HALAMAN KUIS ====== */
-.top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 14px;
-}
-
-.back {
-  background: #fff;
-  color: #34285c;
-  border-radius: 20px;
-  width: 54px;
-  height: 54px;
-  font-size: 26px;
-  box-shadow: 0 5px 0 rgba(0,0,0,0.2);
-  transition: transform 0.1s;
-}
-
-.back:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 rgba(0,0,0,0.2);
-}
-
-.dots {
-  flex: 1;
-  display: flex;
-  gap: 5px;
-  justify-content: center;
-  background: rgba(255,255,255,0.88);
-  border-radius: 99px;
-  padding: 8px 10px;
-  box-shadow: 0 4px 0 rgba(0,0,0,0.12);
-}
-
-.dots i {
-  font-style: normal;
-  font-size: 20px;
-  filter: grayscale(1);
-  opacity: 0.32;
-  transition: transform 0.3s;
-}
-
-.dots i.on {
-  filter: none;
-  opacity: 1;
-  animation: pop 0.45s;
-}
-
-@keyframes pop {
-  50% { transform: scale(1.65) rotate(22deg); }
-}
-
-.q {
-  background: var(--card);
-  border-radius: 34px;
-  padding: 18px 16px;
-  text-align: center;
-  border: 6px solid var(--c);
-  box-shadow: 0 9px 0 var(--d), 0 16px 26px rgba(0,0,0,0.2);
-  animation: cardEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@keyframes cardEnter {
-  from { opacity: 0; transform: scale(0.92) translateY(14px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-.q-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--ink);
-  margin: 0 0 10px;
-}
-
-.show {
-  font-size: 56px;
-  line-height: 1.2;
-  min-height: 152px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  justify-content: center;
-  word-break: break-word;
-  border-radius: 24px;
-  background: color-mix(in srgb, var(--c) 15%, var(--card));
-  border: 3px dashed color-mix(in srgb, var(--c) 45%, transparent);
-  padding: 14px;
-}
-
-.show span {
-  display: inline-block;
-  animation: bob 2.6s ease-in-out infinite;
-}
-.show span:nth-child(2n) { animation-delay: -0.8s; }
-.show span:nth-child(3n) { animation-delay: -1.5s; }
-
-.big {
-  font-size: 98px;
-  filter: drop-shadow(0 6px 0 rgba(0,0,0,0.12));
-}
-
-.big.arab {
-  font-size: 104px;
-}
-
-/* ====== TOMBOL SUARA ====== */
-.say {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin: 14px auto;
-  background: linear-gradient(180deg, #ffe066 0%, #fcc419 100%);
-  color: #4a3200;
-  border-radius: 99px;
-  padding: 8px 20px 8px 12px;
-  box-shadow: 0 5px 0 #d99b00;
-  font-size: 17px;
-  font-weight: 700;
-  transition: transform 0.12s;
-}
-
-.say:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 #d99b00;
-}
-
-.say.speaking {
-  background: linear-gradient(180deg, #69db7c 0%, #37b24d 100%);
-  color: #fff;
-  box-shadow: 0 5px 0 #2b8a3e;
-}
-
-.say .wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  height: 18px;
-}
-
-.say .wave i {
-  display: block;
-  width: 4px;
-  height: 8px;
-  background: currentColor;
-  border-radius: 4px;
-}
-
-.say.speaking .wave i {
-  animation: eq 0.5s ease-in-out infinite alternate;
-}
-.say.speaking .wave i:nth-child(2) { animation-delay: 0.15s; }
-.say.speaking .wave i:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes eq {
-  from { height: 6px; }
-  to { height: 18px; }
-}
-
-/* ====== PILIHAN JAWABAN ====== */
-.opts {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-}
-
-.opt {
-  border-radius: 26px;
-  font-size: 52px;
-  font-weight: 700;
-  color: #fff;
-  text-shadow: 0 3px 0 rgba(0,0,0,0.25);
-  padding: 14px 4px;
-  min-height: 106px;
-  background: var(--b);
-  box-shadow: 0 7px 0 var(--bd);
-  border: 3px solid rgba(255,255,255,0.3);
-  transition: transform 0.1s;
-}
-
-.opt.arab-opt {
-  font-family: "Noto Naskh Arabic", "Traditional Arabic", serif;
-  font-size: 58px;
-  line-height: 1.25;
-}
-
-.opt.txt-opt {
-  font-size: 26px;
-}
-
-.opt:active {
-  transform: translateY(5px);
-  box-shadow: 0 2px 0 var(--bd);
-}
-
-.opt:nth-child(1) { --b: #ff6b6b; --bd: #c94545; }
-.opt:nth-child(2) { --b: #339af0; --bd: #1c7ed6; }
-.opt:nth-child(3) { --b: #fcc419; --bd: #d99b00; }
-
-.opt.good {
-  --b: #2bb673;
-  --bd: #1b8553;
-  transform: scale(1.08);
-}
-
-.opt.bad {
-  --b: #adb5bd;
-  --bd: #868e96;
-  animation: sh 0.38s;
-}
-
-@keyframes sh {
-  25% { transform: translateX(-9px) rotate(-3deg); }
-  75% { transform: translateX(9px) rotate(3deg); }
-}
-
-/* ====== CANVAS MENEBALKAN ====== */
-.opts2 {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin: 8px 0 4px;
-}
-
-#cv {
-  width: 100%;
-  max-width: 310px;
-  aspect-ratio: 1;
-  touch-action: none;
-  border-radius: 22px;
-  background: #fffdf7;
-  box-shadow: inset 0 3px 8px rgba(0,0,0,0.08);
-}
-
-/* ====== LAYAR SELESAI ====== */
-.end {
-  text-align: center;
-  background: var(--card);
-  border-radius: 34px;
-  padding: 26px 18px;
-  border: 6px solid #ffcf33;
-  box-shadow: 0 9px 0 #d9a400, 0 16px 26px rgba(0,0,0,0.22);
-  animation: cardEnter 0.4s ease-out;
-}
-
-.end h1 {
-  margin: 6px 0;
-  font-size: 36px;
-}
-
-.stars {
-  font-size: 62px;
-  margin: 8px 0;
-}
-
-.stars span {
-  display: inline-block;
-  animation: pop 0.7s both;
-  filter: drop-shadow(0 4px 0 rgba(0,0,0,0.15));
-}
-
-.stars span:nth-child(2) { animation-delay: 0.25s; }
-.stars span:nth-child(3) { animation-delay: 0.5s; }
-
-.btn {
-  background: linear-gradient(180deg, #ff926b 0%, #ff6b4a 100%);
-  color: #fff;
-  border-radius: 24px;
-  padding: 14px 24px;
-  font-size: 20px;
-  font-weight: 700;
-  margin: 6px;
-  box-shadow: 0 5px 0 #c24125;
-  text-shadow: 0 2px 0 rgba(0,0,0,0.2);
-  transition: transform 0.1s;
-}
-
-.btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 #c24125;
-}
-
-.btn.g {
-  background: #f1f3f5;
-  color: #34285c;
-  box-shadow: 0 5px 0 #ced4da;
-  text-shadow: none;
-}
-
-.btn.g:active {
-  box-shadow: 0 1px 0 #ced4da;
-}
-
-.fx {
-  position: fixed;
-  z-index: 99;
-  pointer-events: none;
-  font-size: 32px;
-  animation: fly 1.25s ease-out forwards;
-}
-
-@keyframes fly {
-  to {
-    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(1.2);
-    opacity: 0;
-  }
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="manifest" href="manifest.json">
+    <title>Jurnal Kegiatan Siswa TK</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS dengan Cache Busting -->
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
-<body>
+<body class="pb-20 md:pb-8">
 
-<!-- Dekorasi Alam Cerah untuk Anak-Anak -->
-<div class="scenery">
-  <svg class="rainbow" viewBox="0 0 200 100">
-    <path d="M10,100 A90,90 0 0,1 190,100" fill="none" stroke="#ff6b6b" stroke-width="10"/>
-    <path d="M20,100 A80,80 0 0,1 180,100" fill="none" stroke="#fcc419" stroke-width="10"/>
-    <path d="M30,100 A70,70 0 0,1 170,100" fill="none" stroke="#51cf66" stroke-width="10"/>
-    <path d="M40,100 A60,60 0 0,1 160,100" fill="none" stroke="#339af0" stroke-width="10"/>
-  </svg>
+    <!-- Header Aplikasi -->
+    <header class="bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-xs">
+                    <i data-lucide="book-open-check" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Jurnal Ceria TK</h1>
+                    <p class="text-xs text-blue-100">Catatan Harian & Perkembangan Anak</p>
+                </div>
+            </div>
+            
+            <!-- Badge Indikator Status Koneksi -->
+            <div id="connectionBadge" class="px-3 py-1.5 bg-white/15 rounded-xl flex items-center gap-2 text-xs font-semibold border border-white/20 backdrop-blur-xs">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                <span id="statusLabel">Memeriksa Koneksi...</span>
+            </div>
+        </div>
+    </header>
 
-  <svg class="balloon" viewBox="0 0 80 110">
-    <path d="M40,8 C18,8 8,26 8,44 C8,62 24,74 30,82 L50,82 C56,74 72,62 72,44 C72,26 62,8 40,8 Z" fill="#ff6b6b"/>
-    <path d="M40,8 C28,8 22,26 22,44 C22,62 31,74 35,82 L45,82 C49,74 58,62 58,44 C58,26 52,8 40,8 Z" fill="#ffd43b"/>
-    <line x1="32" y1="82" x2="34" y2="92" stroke="#5c3c00" stroke-width="2"/>
-    <line x1="48" y1="82" x2="46" y2="92" stroke="#5c3c00" stroke-width="2"/>
-    <rect x="31" y="92" width="18" height="12" rx="3" fill="#d97706"/>
-  </svg>
+    <!-- Navigasi Desktop (Tab Atas) -->
+    <nav class="hidden md:flex max-w-5xl mx-auto px-4 mt-6 gap-2">
+        <button onclick="switchTab('input')" id="desk-tab-input" class="nav-btn active flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat Kegiatan
+        </button>
+        <button onclick="switchTab('dashboard')" id="desk-tab-dashboard" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-white text-slate-600 hover:bg-blue-50/60 border border-slate-200">
+            <i data-lucide="layout-list" class="w-4 h-4"></i> Dashboard Data
+        </button>
+        <button onclick="switchTab('detail')" id="desk-tab-detail" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-white text-slate-600 hover:bg-blue-50/60 border border-slate-200">
+            <i data-lucide="user-check" class="w-4 h-4"></i> Detail & Riwayat Anak
+        </button>
+        <button onclick="switchTab('raport')" id="desk-tab-raport" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-white text-slate-600 hover:bg-blue-50/60 border border-slate-200">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Rekap Narasi Raport
+        </button>
+    </nav>
 
-  <svg class="sun" viewBox="0 0 100 100">
-    <g fill="#ffd43b" stroke="#fab005" stroke-width="2">
-      <circle cx="50" cy="50" r="28"/>
-      <polygon points="50,4 44,18 56,18"/>
-      <polygon points="50,96 44,82 56,82"/>
-      <polygon points="4,50 18,44 18,56"/>
-      <polygon points="96,50 82,44 82,56"/>
-      <polygon points="17,17 24,30 30,24"/>
-      <polygon points="83,83 76,70 70,76"/>
-      <polygon points="83,17 70,24 76,30"/>
-      <polygon points="17,83 30,76 24,70"/>
-    </g>
-    <circle cx="41" cy="46" r="3" fill="#5c3c00"/>
-    <circle cx="59" cy="46" r="3" fill="#5c3c00"/>
-    <path d="M 41 55 Q 50 63 59 55" stroke="#5c3c00" stroke-width="3" fill="none" stroke-linecap="round"/>
-  </svg>
+    <!-- Konten Utama -->
+    <main class="max-w-5xl mx-auto px-4 mt-5">
 
-  <svg class="cloud c1" viewBox="0 0 120 60">
-    <path d="M25,50 H95 A18,18 0 0,0 95,14 A24,24 0 0,0 50,10 A20,20 0 0,0 25,50 Z" fill="#ffffff"/>
-  </svg>
-  <svg class="cloud c2" viewBox="0 0 120 60">
-    <path d="M25,50 H95 A18,18 0 0,0 95,14 A24,24 0 0,0 50,10 A20,20 0 0,0 25,50 Z" fill="#ffffff"/>
-  </svg>
-  <svg class="cloud c3" viewBox="0 0 120 60">
-    <path d="M25,50 H95 A18,18 0 0,0 95,14 A24,24 0 0,0 50,10 A20,20 0 0,0 25,50 Z" fill="#ffffff"/>
-  </svg>
+        <!-- ========================================== -->
+        <!-- 1. HALAMAN FORM INPUT KEGIATAN             -->
+        <!-- ========================================== -->
+        <section id="view-input" class="tab-content">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Catat Kegiatan Baru</h2>
+                        <p class="text-xs text-slate-500">Data siswa & kegiatan tersinkronisasi dari Google Sheet</p>
+                    </div>
+                    <span id="autoDateBadge" class="text-xs font-medium bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg border border-blue-100">
+                        Memuat tanggal...
+                    </span>
+                </div>
 
-  <svg class="helicopter" viewBox="0 0 110 65">
-    <rect x="45" y="14" width="6" height="8" rx="2" fill="#495057"/>
-    <rect class="heli-rotor" x="12" y="11" width="72" height="5" rx="2.5" fill="#ffd43b"/>
-    <path d="M26,33 L6,26 L6,38 L26,41 Z" fill="#ff6b6b"/>
-    <circle cx="7" cy="32" r="7" fill="none" stroke="#ffd43b" stroke-width="2.5" stroke-dasharray="6 4"/>
-    <rect x="24" y="21" width="52" height="28" rx="14" fill="#ff6b6b"/>
-    <path d="M24,36 H76 V38 A11,11 0 0,1 65,49 H35 A11,11 0 0,1 24,38 Z" fill="#fa5252"/>
-    <path d="M52,24 H64 A10,10 0 0,1 73,34 V36 H52 Z" fill="#a5d8ff"/>
-    <path d="M55,26 H62 L57,34 H55 Z" fill="#ffffff" opacity="0.6"/>
-    <line x1="38" y1="49" x2="36" y2="56" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
-    <line x1="62" y1="49" x2="64" y2="56" stroke="#495057" stroke-width="3" stroke-linecap="round"/>
-    <path d="M26,56 H74 Q78,56 80,53" fill="none" stroke="#495057" stroke-width="3.5" stroke-linecap="round"/>
-  </svg>
+                <form id="activityForm" class="space-y-4">
+                    <!-- Dropdown Nama Anak dengan Fitur Search -->
+                    <div class="relative">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-sm font-semibold text-slate-700">Nama Anak <span class="text-rose-500">*</span></label>
+                            <span id="selectedNisBadge" class="hidden text-[11px] font-mono font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">NIS: -</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="childSearchInput" autocomplete="off" placeholder="Cari nama atau NIS anak..." 
+                                class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none" required>
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                            <button type="button" id="clearChildSearch" class="hidden absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" id="selectedChildNis" value="">
+                        <!-- List Hasil Pencarian Dropdown -->
+                        <div id="childDropdownList" class="hidden absolute z-20 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
+                            <!-- Diisi via JavaScript dari Sheet DataSiswa -->
+                        </div>
+                    </div>
 
-  <div class="hill-back"></div>
-  <div class="hill-front"></div>
-  <div class="landscape-props">
-    <div class="fence-rail"></div>
-    <div class="fence-strip"></div>
-    <div class="flowers-deco">
-      <span style="font-size:58px;margin-bottom:8px">🌳</span>
-      <span>🌷</span>
-      <span style="font-size:44px;margin-bottom:4px">🏡</span>
-      <span>🌻</span>
-      <span style="font-size:54px;margin-bottom:6px">🌲</span>
+                    <!-- Dropdown Kelas (Otomatis terisi saat pilih anak, tetap bisa diubah) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas <span class="text-rose-500">*</span></label>
+                        <select id="classSelect" required class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none">
+                            <option value="">-- Pilih Kelas --</option>
+                            <option value="Kelompok Bermain (KB)">Kelompok Bermain (KB)</option>
+                            <option value="TK A - Bintang">TK A - Bintang</option>
+                            <option value="TK A - Bulan">TK A - Bulan</option>
+                            <option value="TK B - Matahari">TK B - Matahari</option>
+                            <option value="TK B - Pelangi">TK B - Pelangi</option>
+                        </select>
+                    </div>
+
+                    <!-- Nama Kegiatan (Dropdown Saran dari Sheet + Bisa Ketik Manual) -->
+                    <div class="relative">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Kegiatan <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" id="activityNameInput" autocomplete="off" placeholder="Pilih dari daftar atau ketik kegiatan baru..." required
+                                class="w-full pl-3.5 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none">
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none"></i>
+                        </div>
+                        <div id="activityDropdownList" class="hidden absolute z-20 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+                            <!-- Diisi via JavaScript dari Sheet DaftarKegiatan -->
+                        </div>
+                    </div>
+
+                    <!-- Catatan Guru -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Catatan Observasi Guru <span class="text-rose-500">*</span></label>
+                        <textarea id="teacherNotesInput" rows="3" placeholder="Tuliskan perkembangan, sikap, atau kemandirian anak saat berkegiatan..." required
+                            class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none"></textarea>
+                    </div>
+
+                    <!-- Upload Foto (Opsional) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Kegiatan <span class="text-xs font-normal text-slate-400">(Opsional)</span></label>
+                        <div class="flex items-center justify-center w-full">
+                            <label for="photoUploadInput" class="flex flex-col items-center justify-center w-full h-32 border-2 border-blue-200 border-dashed rounded-xl cursor-pointer bg-blue-50/40 hover:bg-blue-50 transition relative overflow-hidden">
+                                <div id="uploadPlaceholder" class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                                    <i data-lucide="camera" class="w-7 h-7 text-blue-600 mb-1.5"></i>
+                                    <p class="text-xs text-slate-600 font-medium">Ketuk untuk ambil foto atau pilih dari galeri</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Otomatis dikompres & di-rename sesuai NIS & Kegiatan</p>
+                                </div>
+                                <img id="photoPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Foto">
+                                <input id="photoUploadInput" type="file" accept="image/*" capture="environment" class="hidden" />
+                            </label>
+                        </div>
+                        <button type="button" id="removePhotoBtn" class="hidden mt-2 text-xs text-rose-600 font-medium flex items-center gap-1 hover:underline">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Foto
+                        </button>
+                    </div>
+
+                    <!-- Tombol Simpan -->
+                    <div class="pt-2">
+                        <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2 text-base">
+                            <i data-lucide="save" class="w-5 h-5"></i>
+                            <span>Simpan Catatan Kegiatan</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. DASHBOARD DATA & FILTER                 -->
+        <!-- ========================================== -->
+        <section id="view-dashboard" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Dashboard Kegiatan Siswa</h2>
+                        <p class="text-xs text-slate-500">Total <span id="totalRecordsCount" class="font-bold text-blue-600">0</span> catatan tersimpan</p>
+                    </div>
+                    <button onclick="fetchDataFromSheet()" class="self-start sm:self-auto flex items-center gap-1.5 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 px-3.5 py-2 rounded-xl transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Segarkan Data
+                    </button>
+                </div>
+
+                <!-- Panel Filter -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Nama Anak</label>
+                        <select id="filterChild" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Anak</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Kelas</label>
+                        <select id="filterClass" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Kelas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Bulan</label>
+                        <select id="filterMonth" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Bulan</option>
+                            <option value="Januari">Januari</option>
+                            <option value="Februari">Februari</option>
+                            <option value="Maret">Maret</option>
+                            <option value="April">April</option>
+                            <option value="Mei">Mei</option>
+                            <option value="Juni">Juni</option>
+                            <option value="Juli">Juli</option>
+                            <option value="Agustus">Agustus</option>
+                            <option value="September">September</option>
+                            <option value="Oktober">Oktober</option>
+                            <option value="November">November</option>
+                            <option value="Desember">Desember</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Semester</label>
+                        <select id="filterSemester" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Semester</option>
+                            <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+                            <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabel Data Responsif -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">Waktu & Kode</th>
+                                <th class="py-3 px-4 font-semibold">Nama Anak & Kelas</th>
+                                <th class="py-3 px-4 font-semibold">Kegiatan & Catatan</th>
+                                <th class="py-3 px-4 font-semibold text-center">Foto</th>
+                                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardTableBody" class="divide-y divide-slate-200 text-sm">
+                            <!-- Diisi via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. HALAMAN DETAIL & RIWAYAT ANAK           -->
+        <!-- ========================================== -->
+        <section id="view-detail" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Pilih Siswa untuk Melihat Portofolio Kegiatan:</label>
+                <select id="detailChildSelect" onchange="renderChildTimeline()" class="w-full md:w-1/2 px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="">-- Pilih Nama Anak --</option>
+                </select>
+            </div>
+
+            <!-- Profil Singkat & Timeline Kegiatan -->
+            <div id="childDetailContainer" class="hidden space-y-4">
+                <div class="bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white rounded-2xl p-5 shadow-md shadow-blue-600/15 flex items-center justify-between">
+                    <div>
+                        <span id="detailChildClass" class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-md">Kelas</span>
+                        <h3 id="detailChildName" class="text-xl font-bold mt-1.5">Nama Siswa</h3>
+                        <p id="detailChildStats" class="text-xs text-blue-100 mt-0.5">0 Catatan Kegiatan</p>
+                    </div>
+                    <div class="bg-white/15 p-3 rounded-2xl">
+                        <i data-lucide="award" class="w-8 h-8 text-white"></i>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Riwayat Kegiatan -->
+                <div id="childTimelineGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kartu kegiatan diisi via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. FITUR REKAP RAPORT (SIAP AI)            -->
+        <!-- ========================================== -->
+        <section id="view-raport" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 max-w-3xl mx-auto">
+                <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100">
+                    <div class="bg-indigo-100 text-indigo-600 p-2.5 rounded-xl">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Rekap Bahan Narasi Raport</h2>
+                        <p class="text-xs text-slate-500">Kumpulkan otomatis seluruh catatan anak untuk dibuatkan narasi raport oleh AI</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">1. Pilih Nama Anak</label>
+                        <select id="raportChildSelect" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:border-indigo-500">
+                            <option value="">-- Pilih Anak --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">2. Pilih Semester</label>
+                        <select id="raportSemesterSelect" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:border-indigo-500">
+                            <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+                            <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="generateRaportPrompt()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-5 rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2 text-sm mb-6">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Gabungkan Catatan & Buat Prompt AI</span>
+                </button>
+
+                <!-- Area Hasil Gabungan -->
+                <div id="raportResultBox" class="hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700">Hasil Rekap & Instruksi AI (Siap Salin):</span>
+                        <button onclick="copyRaportText()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                        </button>
+                    </div>
+                    <textarea id="raportOutputTextarea" rows="11" readonly class="w-full p-4 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-700 leading-relaxed focus:outline-none"></textarea>
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                        <span>Tips: Klik <b>Salin Teks</b>, lalu tempel (Paste) langsung ke Gemini atau ChatGPT untuk menghasilkan narasi raport Kurikulum Merdeka yang hangat dan profesional.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Navigasi Bawah Khusus Mobile (Android Friendly) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 px-1 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+        <button onclick="switchTab('input')" id="mob-tab-input" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-blue-600 font-bold">
+            <i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Catat</span>
+        </button>
+        <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-slate-500 font-medium">
+            <i data-lucide="layout-list" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Data</span>
+        </button>
+        <button onclick="switchTab('detail')" id="mob-tab-detail" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-slate-500 font-medium">
+            <i data-lucide="user-check" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Riwayat Anak</span>
+        </button>
+        <button onclick="switchTab('raport')" id="mob-tab-raport" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-slate-500 font-medium">
+            <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Rekap Raport</span>
+        </button>
+    </nav>
+
+    <!-- Modal Preview Foto Besar -->
+    <div id="modalPhoto" onclick="toggleModal('modalPhoto')" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <img id="modalPhotoImg" src="" alt="Foto Kegiatan" class="w-full max-h-[70vh] object-contain bg-slate-900">
+            <div class="p-4 flex items-center justify-between">
+                <p id="modalPhotoCaption" class="text-xs font-semibold text-slate-700"></p>
+                <button onclick="toggleModal('modalPhoto')" class="px-3 py-1.5 bg-slate-200 rounded-lg text-xs font-bold text-slate-700">Tutup</button>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
 
-<main id="app"></main>
-
-<script>
-const $ = s => document.querySelector(s);
-const rnd = n => Math.floor(Math.random() * n);
-const pick = a => a[rnd(a.length)];
-const shuf = a => [...a].sort(() => Math.random() - 0.5);
-
-/* ====== EFEK SUARA INTERAKTIF (TONE.JS) ====== */
-let audioReady = false;
-async function initAudio() {
-  if (!audioReady && window.Tone) {
-    try {
-      await Tone.start();
-      audioReady = true;
-    } catch (e) {}
-  }
-}
-
-function playSfx(type) {
-  initAudio();
-  if (!window.Tone) return;
-  try {
-    const synth = new Tone.PolySynth(Tone.Synth, {
-      oscillator: { type: 'triangle' },
-      envelope: { attack: 0.01, decay: 0.15, sustain: 0.05, release: 0.2 }
-    }).toDestination();
-    synth.volume.value = -8;
-    const now = Tone.now();
-    if (type === 'pop') {
-      synth.triggerAttackRelease('C5', '32n', now);
-    } else if (type === 'win') {
-      synth.triggerAttackRelease('C5', '16n', now);
-      synth.triggerAttackRelease('E5', '16n', now + 0.09);
-      synth.triggerAttackRelease('G5', '16n', now + 0.18);
-      synth.triggerAttackRelease('C6', '8n', now + 0.27);
-    } else if (type === 'wrong') {
-      synth.triggerAttackRelease('E4', '16n', now);
-      synth.triggerAttackRelease('C4', '8n', now + 0.12);
-    } else if (type === 'fanfare') {
-      ['C5', 'E5', 'G5', 'B5', 'C6'].forEach((n, i) => {
-        synth.triggerAttackRelease(n, '16n', now + i * 0.1);
-      });
-    }
-  } catch (e) {}
-}
-
-/* ====== SISTEM AUDIO LOKAL (100% OFFLINE WAV/MP3 PLAYLIST) ====== */
-const SHARED_AUDIO = new Audio();
-let audioUnlocked = false;
-let speakReqId = 0;
-
-const VOICE_LINES = {
-  halo: 'Halo adik-adik! Aku Kak Owi. Ayo kita belajar bersama dengan gembira!',
-  semangat: 'Halo! Ayo semangat belajar ya!',
-  benar: 'Benar sekali!',
-  coba_lagi: 'Ups, coba lagi ya sayang',
-  tebalkan_dulu: 'Ayo tebalkan pakai jarimu dulu ya',
-  hampir_pas: 'Wah hampir pas, ayo ikuti garis putus-putusnya ya',
-  hebat_selesai: 'Hore! Hebat sekali! Kamu dapat bintang!',
-
-  q_count: 'Ada berapa gambar di kotak?',
-  q_missing: 'Angka berapa yang hilang?',
-  q_vokal: 'Mana yang huruf vokal?',
-  q_initial: 'dimulai dari huruf apa?',
-  q_tambah: 'Berapa jumlah semuanya?',
-  q_kurang: 'Berapa sisanya sekarang?',
-  q_tulis_angka: 'Ayo tebalkan angka',
-  q_tulis_huruf: 'Ayo tebalkan huruf',
-  q_emo: 'Mana wajah yang',
-
-  ada: 'Ada',
-  angka: 'Angka',
-  huruf: 'Huruf',
-  dimulai_huruf: 'dimulai huruf',
-  tambah: 'tambah',
-  kurang: 'kurang',
-  sama_dengan: 'sama dengan',
-  sisa: 'sisa',
-  hebat_ini_angka: 'Hebat! Ini angka',
-  hebat_ini_huruf: 'Hebat! Ini huruf',
-  ini_wajah: 'Ini wajah',
-
-  num_0: 'nol', num_1: 'satu', num_2: 'dua', num_3: 'tiga', num_4: 'empat', num_5: 'lima',
-
-  let_A: 'A', let_B: 'B', let_D: 'D', let_E: 'E', let_I: 'I', let_K: 'K',
-  let_L: 'L', let_M: 'M', let_O: 'O', let_P: 'P', let_S: 'S', let_T: 'T', let_U: 'U',
-
-  emo_senang: 'senang', emo_sedih: 'sedih', emo_marah: 'marah', emo_takut: 'takut', emo_kaget: 'kaget',
-
-  w_Apel: 'Apel', w_Ikan: 'Ikan', w_Ular: 'Ular', w_Ember: 'Ember',
-  w_Ayah: 'Ayah', w_Ibu: 'Ibu', w_Bola: 'Bola', w_Kucing: 'Kucing',
-  w_Mobil: 'Mobil', w_Sapi: 'Sapi', w_Bus: 'Bus', w_Kereta: 'Kereta', w_Teman: 'Teman',
-  w_Bintang: 'Bintang', w_Bulan: 'Bulan', w_Matahari: 'Matahari', w_Awan: 'Awan',
-  w_Pohon: 'Pohon', w_Bunga: 'Bunga', w_Daun: 'Daun', w_Air: 'Air',
-  w_Masjid: 'Masjid', w_Lentera: 'Lentera', w_Koin: 'Koin',
-  w_Sampah: 'Sampah', w_Botol: 'Botol', w_Bumi: 'Bumi',
-
-  /* --- 28 AUDIO TAMBAHAN KHUSUS BELAJAR AL-QUR'AN --- */
-  q_hijaiyah: 'Mana huruf hijaiyah',
-  q_tulis_hijaiyah: 'Ayo tebalkan huruf hijaiyah',
-  q_harakat_bunyi: 'Bagaimana cara membaca huruf ini?',
-  q_harakat_jenis: 'Tanda baca apakah yang ada di huruf ini?',
-  hebat_ini_hijaiyah: 'MasyaAllah! Ini huruf hijaiyah',
-  bacaannya: 'Bacaannya',
-
-  hij_alif: 'Alif', hij_ba: 'Ba', hij_ta: 'Ta', hij_tsa: 'Tsa', hij_jim: 'Jim',
-  hij_ha: 'Ha', hij_kho: 'Kho', hij_dal: 'Dal', hij_dzal: 'Dzal', hij_ro: 'Ro',
-
-  har_fathah: 'Fathah', har_kasrah: 'Kasrah', har_dhomah: 'Dhomah',
-
-  syl_ba: 'ba', syl_bi: 'bi', syl_bu: 'bu',
-  syl_ta: 'ta', syl_ti: 'ti', syl_tu: 'tu',
-  syl_ja: 'ja', syl_ji: 'ji', syl_ju: 'ju',
-  syl_da: 'da', syl_di: 'di', syl_du: 'du'
-};
-
-function unlockSharedAudio() {
-  if (audioUnlocked) return;
-  audioUnlocked = true;
-  SHARED_AUDIO.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-  SHARED_AUDIO.play().then(() => {
-    SHARED_AUDIO.pause();
-    SHARED_AUDIO.currentTime = 0;
-  }).catch(() => { audioUnlocked = false; });
-}
-
-let welcomePlayed = false;
-function tryAutoWelcome() {
-  if (welcomePlayed || S !== null) return;
-  welcomePlayed = true;
-  setSpeakingUI(true);
-  SHARED_AUDIO.src = 'audio/halo.wav';
-  SHARED_AUDIO.onended = () => setSpeakingUI(false);
-  SHARED_AUDIO.onerror = () => {
-    SHARED_AUDIO.src = 'audio/halo.mp3';
-    SHARED_AUDIO.onended = () => setSpeakingUI(false);
-    SHARED_AUDIO.onerror = () => {
-      welcomePlayed = false;
-      setSpeakingUI(false);
-    };
-    SHARED_AUDIO.play().catch(() => {
-      welcomePlayed = false;
-      setSpeakingUI(false);
-    });
-  };
-  SHARED_AUDIO.play().then(() => {
-    audioUnlocked = true;
-  }).catch(() => {
-    welcomePlayed = false;
-    setSpeakingUI(false);
-  });
-}
-
-document.addEventListener('pointerdown', (e) => {
-  unlockSharedAudio();
-  if (!welcomePlayed && S === null && !e.target.closest('.topic')) {
-    tryAutoWelcome();
-  }
-}, { passive: true });
-document.addEventListener('touchstart', unlockSharedAudio, { passive: true });
-
-function fallbackBrowserSay(text, onDone) {
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'id-ID';
-    u.rate = 0.88;
-    const v = speechSynthesis.getVoices().find(x => /^id[-_]/i.test(x.lang));
-    if (v) u.voice = v;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      if (onDone) onDone();
-    };
-    u.onend = finish;
-    u.onerror = finish;
-    speechSynthesis.speak(u);
-    setTimeout(finish, 4000);
-  } catch (e) {
-    if (onDone) setTimeout(onDone, 1200);
-  }
-}
-
-function setSpeakingUI(active) {
-  const btn = $('.say');
-  const owl = $('.owl-svg');
-  if (btn) btn.classList.toggle('speaking', active);
-  if (owl) owl.classList.toggle('talking', active);
-}
-
-function stopSpeech() {
-  speakReqId++;
-  try {
-    SHARED_AUDIO.pause();
-    SHARED_AUDIO.onended = null;
-    SHARED_AUDIO.onerror = null;
-  } catch (e) {}
-  try { speechSynthesis.cancel(); } catch (e) {}
-  setSpeakingUI(false);
-}
-
-function playSingleClip(id, myId) {
-  return new Promise((resolve) => {
-    if (myId !== speakReqId) return resolve(false);
-    let settled = false;
-    const finish = (ok) => {
-      if (settled) return;
-      settled = true;
-      resolve(ok);
-    };
-
-    let mp3Tried = false;
-    const tryMp3 = () => {
-      if (mp3Tried || settled || myId !== speakReqId) return finish(false);
-      mp3Tried = true;
-      SHARED_AUDIO.src = `audio/${id}.mp3`;
-      SHARED_AUDIO.onended = () => finish(true);
-      SHARED_AUDIO.onerror = () => finish(false);
-      SHARED_AUDIO.play().catch(() => finish(false));
-    };
-
-    SHARED_AUDIO.src = `audio/${id}.wav`;
-    SHARED_AUDIO.onended = () => finish(true);
-    SHARED_AUDIO.onerror = tryMp3;
-    SHARED_AUDIO.play().catch(tryMp3);
-  });
-}
-
-async function saySeq(ids, onDone = null) {
-  const list = Array.isArray(ids) ? ids : [ids];
-  unlockSharedAudio();
-  stopSpeech();
-  const myId = ++speakReqId;
-  setSpeakingUI(true);
-
-  let allPlayed = true;
-  for (let idx = 0; idx < list.length; idx++) {
-    if (myId !== speakReqId) return;
-    if (idx > 0) {
-      await new Promise(r => setTimeout(r, 65));
-      if (myId !== speakReqId) return;
-    }
-    const ok = await playSingleClip(list[idx], myId);
-    if (!ok) {
-      allPlayed = false;
-      break;
-    }
-  }
-
-  if (myId !== speakReqId) return;
-
-  if (allPlayed) {
-    setSpeakingUI(false);
-    if (onDone) setTimeout(onDone, 360);
-  } else {
-    const fallbackText = list.map(id => VOICE_LINES[id] || id).join(' ');
-    fallbackBrowserSay(fallbackText, () => {
-      if (myId !== speakReqId) return;
-      setSpeakingUI(false);
-      if (onDone) setTimeout(onDone, 360);
-    });
-  }
-}
-
-function sayThen(ids, cb) {
-  saySeq(ids, cb);
-}
-
-/* ====== SVG MASKOT KAK OWI ====== */
-function owlSVG(mood = '') {
-  return `
-  <svg class="owl-svg ${mood}" viewBox="0 0 120 120" onclick="saySeq(['semangat'])">
-    <polygon points="28,36 22,12 46,26" fill="#7950f2"/>
-    <polygon points="92,36 98,12 74,26" fill="#7950f2"/>
-    <ellipse cx="60" cy="68" rx="40" ry="42" fill="#845ef7"/>
-    <ellipse cx="60" cy="78" rx="26" ry="26" fill="#fff3bf"/>
-    <path d="M48,70 Q53,75 58,70 M62,70 Q67,75 72,70 M54,82 Q60,87 66,82" stroke="#f08c00" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="20" cy="70" rx="9" ry="22" transform="rotate(14 20 70)" fill="#6741d9"/>
-    <ellipse cx="100" cy="70" rx="9" ry="22" transform="rotate(-14 100 70)" fill="#6741d9"/>
-    <circle cx="44" cy="48" r="16" fill="#ffffff"/>
-    <circle cx="76" cy="48" r="16" fill="#ffffff"/>
-    <circle cx="46" cy="48" r="8" fill="#212529"/>
-    <circle cx="74" cy="48" r="8" fill="#212529"/>
-    <circle cx="48" cy="45" r="3" fill="#ffffff"/>
-    <circle cx="76" cy="45" r="3" fill="#ffffff"/>
-    <polygon points="54,56 66,56 60,67" fill="#ff922b"/>
-    <ellipse cx="32" cy="58" rx="5" ry="3" fill="#ff8787" opacity="0.75"/>
-    <ellipse cx="88" cy="58" rx="5" ry="3" fill="#ff8787" opacity="0.75"/>
-    <path d="M44,108 L44,114 M40,113 L48,113 M76,108 L76,114 M72,113 L80,113" stroke="#ff922b" stroke-width="4" stroke-linecap="round"/>
-  </svg>`;
-}
-
-/* ====== STATE & NAVIGASI ====== */
-let S = null;
-const adv = () => {
-  S.i++;
-  S.i < S.qs.length ? ask() : fin();
-};
-
-/* ====== DATA KURIKULUM TK A + AL-QUR'AN ====== */
-const WORDS = [
-  ['🍎','Apel','A'],['🐟','Ikan','I'],['🐍','Ular','U'],['🪣','Ember','E'],
-  ['👨','Ayah','A'],['👩','Ibu','I'],['⚽','Bola','B'],['🐱','Kucing','K'],
-  ['🚗','Mobil','M'],['🐮','Sapi','S'],['🚌','Bus','B'],['🚂','Kereta','K'],['🤝','Teman','T'],
-  ['⭐','Bintang','B'],['🌙','Bulan','B'],['☀️','Matahari','M'],['☁️','Awan','A'],['🌳','Pohon','P'],['🌷','Bunga','B'],['🍃','Daun','D'],['💧','Air','A'],
-  ['🕌','Masjid','M'],['🏮','Lentera','L'],['🪙','Koin','K'],['🗑️','Sampah','S'],['🧴','Botol','B'],['🌍','Bumi','B']
-];
-const EMO = [['😊','senang'],['😢','sedih'],['😠','marah'],['😨','takut'],['😲','kaget']];
-
-const HIJAIYAH = [
-  { ch: 'ا', name: 'Alif', id: 'hij_alif' },
-  { ch: 'ب', name: 'Ba', id: 'hij_ba' },
-  { ch: 'ت', name: 'Ta', id: 'hij_ta' },
-  { ch: 'ث', name: 'Tsa', id: 'hij_tsa' },
-  { ch: 'ج', name: 'Jim', id: 'hij_jim' },
-  { ch: 'ح', name: 'Ha', id: 'hij_ha' },
-  { ch: 'خ', name: 'Kho', id: 'hij_kho' },
-  { ch: 'د', name: 'Dal', id: 'hij_dal' },
-  { ch: 'ذ', name: 'Dzal', id: 'hij_dzal' },
-  { ch: 'ر', name: 'Ro', id: 'hij_ro' }
-];
-
-const HARAKAT_CARDS = [
-  { glyph: 'بَ', read: 'ba', sylId: 'syl_ba', harId: 'har_fathah', harName: 'Fathah' },
-  { glyph: 'بِ', read: 'bi', sylId: 'syl_bi', harId: 'har_kasrah', harName: 'Kasrah' },
-  { glyph: 'بُ', read: 'bu', sylId: 'syl_bu', harId: 'har_dhomah', harName: 'Dhomah' },
-  { glyph: 'تَ', read: 'ta', sylId: 'syl_ta', harId: 'har_fathah', harName: 'Fathah' },
-  { glyph: 'تِ', read: 'ti', sylId: 'syl_ti', harId: 'har_kasrah', harName: 'Kasrah' },
-  { glyph: 'تُ', read: 'tu', sylId: 'syl_tu', harId: 'har_dhomah', harName: 'Dhomah' },
-  { glyph: 'جَ', read: 'ja', sylId: 'syl_ja', harId: 'har_fathah', harName: 'Fathah' },
-  { glyph: 'جِ', read: 'ji', sylId: 'syl_ji', harId: 'har_kasrah', harName: 'Kasrah' },
-  { glyph: 'جُ', read: 'ju', sylId: 'syl_ju', harId: 'har_dhomah', harName: 'Dhomah' },
-  { glyph: 'دَ', read: 'da', sylId: 'syl_da', harId: 'har_fathah', harName: 'Fathah' },
-  { glyph: 'دِ', read: 'di', sylId: 'syl_di', harId: 'har_kasrah', harName: 'Kasrah' },
-  { glyph: 'دُ', read: 'du', sylId: 'syl_du', harId: 'har_dhomah', harName: 'Dhomah' }
-];
-
-const TOPICS = [
-  {sem:1, tag:'Topik 1', n:'Aku Istimewa', s:'I Am Special', ic:'🌟', c:'#ff7a59', d:'#c24d2f',
-   types:['emo','count','vokal','tulis','tambah','pick_count','find_letter','tulis'], trace:['A','I','U','E','O'], pool:['⭐','🎈','🍎','🧸']},
-  {sem:1, tag:'Topik 2', n:'Rumahku Penuh Cinta', s:'Home Full of Love', ic:'🏠', c:'#e85d9a', d:'#a93268',
-   types:['initial','word_pic','missing','vokal','tulis','count','tambah','tulis'], trace:['A','I','U'], pool:['❤️','🏠','🌷'], words:['Ayah','Ibu','Apel','Ikan']},
-  {sem:1, tag:'Topik 3', n:'Teman yang Peduli', s:'Friends Who Cares', ic:'🤝', c:'#2bb673', d:'#1b8553',
-   types:['count','initial','word_pic','emo','tulis','tambah','pick_count','tulis'], trace:['1','2','3','4','5'], pool:['👧','👦','⭐'], words:['Teman','Sapi','Bola','Kucing']},
-  {sem:1, tag:'Topik 4', n:'Ayo Bergerak', s:'On The Moves', ic:'🚗', c:'#3b82f6', d:'#2559b0',
-   types:['count','initial','word_pic','missing','tulis','tambah','kurang','tulis'], trace:['1','2','3','4','5'], pool:['🚗','🚌','🚂'], words:['Mobil','Bus','Kereta']},
-  {sem:2, tag:'Topik 1', n:'Alam Semesta Ajaib', s:'My Wonderful Universe', ic:'🌙', c:'#6c5ce7', d:'#4834b8',
-   types:['count','initial','word_pic','tulis','find_letter','tambah','pick_count','tulis'], trace:['B','M','A','1','2'], pool:['⭐','🌙','☁️'], words:['Bintang','Bulan','Matahari','Awan']},
-  {sem:2, tag:'Topik 2', n:'Tanaman Tumbuh', s:'Growing Plants, Growing Life', ic:'🌱', c:'#7cb518', d:'#527a0f',
-   types:['count','initial','word_pic','tulis','emo','kurang','missing','tulis'], trace:['P','D','A','3','4'], pool:['🌷','🌱','💧'], words:['Pohon','Bunga','Daun','Air']},
-  {sem:2, tag:'Topik 3', n:'Kemah Ramadan', s:'Ramadan Camp', ic:'🕌', c:'#f59f00', d:'#b07100',
-   types:['count','initial','word_pic','tulis','find_letter','tambah','pick_count','tulis'], trace:['M','L','K','5','1'], pool:['🌙','⭐','🪙'], words:['Masjid','Lentera','Koin','Bulan']},
-  {sem:2, tag:'Topik 4', n:'Bumi Bersih & Bahagia', s:'My Clean And Happy Earth', ic:'🌍', c:'#12b5cb', d:'#0b8394',
-   types:['count','initial','word_pic','tulis','emo','kurang','tambah','tulis'], trace:['S','B','A','2','3'], pool:['🗑️','♻️','🌍'], words:['Sampah','Botol','Bumi','Air']},
-  {sem:3, tag:'Bab 1', n:'Huruf Hijaiyah', s:'Mengenal Alif sampai Ro', ic:'📖', c:'#2bb673', d:'#1b8553',
-   types:['hij_tebak','hij_tulis','hij_nama','hij_tebak','hij_tulis','hij_nama','hij_tebak']},
-  {sem:3, tag:'Bab 2', n:'Harakat Dasar', s:'Fathah, Kasrah, Dhomah', ic:'🕌', c:'#6c5ce7', d:'#4834b8',
-   types:['har_baca','har_jenis','har_baca','har_jenis','har_baca','har_jenis','har_baca']}
-];
-
-let SEM = 1;
-function setSem(n) {
-  playSfx('pop');
-  SEM = n;
-  home();
-}
-
-/* ====== PEMBUAT OPSI & GENERATOR SOAL DINAMIS ====== */
-function opts3(correct, universe, cls = '') {
-  const wrong = shuf(universe.filter(x => x !== correct)).slice(0, 2);
-  return shuf([correct, ...wrong]).map(v => ({ h: String(v), v, cls }));
-}
-
-function pickUnique(arr, used, prefix, prevSet = new Set()) {
-  const keyOf = item => Array.isArray(item) ? item[1] : (typeof item === 'object' ? (item.ch || item.glyph) : item);
-  const fresh = arr.filter(item => {
-    const k = prefix + ':' + keyOf(item);
-    return !used.has(k) && !prevSet.has(k);
-  });
-  const unused = fresh.length ? fresh : arr.filter(item => !used.has(prefix + ':' + keyOf(item)));
-  const chosen = unused.length ? pick(unused) : pick(arr);
-  used.add(prefix + ':' + keyOf(chosen));
-  return chosen;
-}
-
-const GEN = {
-  count(t, used, prev) {
-    let n = 1 + rnd(5), e = pick(t.pool);
-    for (let k = 0; k < 12; k++) {
-      n = 1 + rnd(5);
-      e = pick(t.pool);
-      if (!used.has(`count:${n}:${e}`) && !prev.has(`count:${n}:${e}`)) break;
-    }
-    used.add(`count:${n}:${e}`);
-    return {
-      text: 'Ada berapa gambar di kotak?',
-      sayIds: ['q_count'],
-      show: e.repeat(n),
-      opts: opts3(n, [1,2,3,4,5]),
-      ans: n,
-      winIds: ['ada', `num_${n}`]
-    };
-  },
-  pick_count(t, used, prev) {
-    const n = pickUnique([1,2,3,4,5], used, 'pick_count', prev);
-    const e = pick(t.pool);
-    const wrong = shuf([1,2,3,4,5].filter(x => x !== n)).slice(0, 2);
-    return {
-      text: `Mana kotak yang berisi ${n} gambar?`,
-      sayIds: ['ada', `num_${n}`],
-      show: `<span style="font-size:44px;font-weight:700">${n} ${e}</span>`,
-      opts: shuf([n, ...wrong]).map(v => ({ h: e.repeat(v), v, cls: 'txt-opt' })),
-      ans: n,
-      winIds: ['ada', `num_${n}`]
-    };
-  },
-  missing(t, used, prev) {
-    const k = pickUnique([0,1,2,3,4], used, 'missing', prev);
-    const seq = [1,2,3,4,5];
-    return {
-      text: 'Angka berapa yang hilang?',
-      sayIds: ['q_missing'],
-      show: seq.map((x,i) => i === k ? '❓' : x).join(' '),
-      opts: opts3(seq[k], [1,2,3,4,5]),
-      ans: seq[k],
-      winIds: ['angka', `num_${seq[k]}`]
-    };
-  },
-  vokal(t, used, prev) {
-    const V = ['A','I','U','E','O'], C = ['B','K','M','S','T','L','P'];
-    const a = pickUnique(V, used, 'vokal', prev);
-    return {
-      text: 'Mana yang huruf vokal?',
-      sayIds: ['q_vokal'],
-      show: '🔤',
-      opts: shuf([a, ...shuf(C).slice(0,2)]).map(v => ({ h: v, v })),
-      ans: a,
-      winIds: ['huruf', `let_${a}`]
-    };
-  },
-  find_letter(t, used, prev) {
-    const letters = [...new Set(t.trace.filter(x => /[A-Z]/.test(x)).concat(['A','I','U','E','O']))];
-    const a = pickUnique(letters, used, 'find_letter', prev);
-    return {
-      text: `Mana huruf "${a}"?`,
-      sayIds: ['huruf', `let_${a}`],
-      show: '🔠',
-      opts: opts3(a, letters),
-      ans: a,
-      winIds: ['hebat_ini_huruf', `let_${a}`]
-    };
-  },
-  initial(t, used, prev) {
-    const list = WORDS.filter(w => t.words.includes(w[1]));
-    const w = pickUnique(list, used, 'initial', prev);
-    const L = [...new Set(WORDS.map(x => x[2]))];
-    return {
-      text: `${w[1]}. ${w[1]} dimulai dari huruf apa?`,
-      sayIds: [`w_${w[1]}`, 'q_initial'],
-      show: `<span class="big">${w[0]}</span>`,
-      opts: opts3(w[2], L),
-      ans: w[2],
-      winIds: [`w_${w[1]}`, 'dimulai_huruf', `let_${w[2]}`]
-    };
-  },
-  word_pic(t, used, prev) {
-    const list = WORDS.filter(w => t.words.includes(w[1]));
-    const w = pickUnique(list, used, 'word_pic', prev);
-    const others = shuf(WORDS.filter(x => x[1] !== w[1])).slice(0, 2);
-    return {
-      text: `Mana gambar "${w[1]}"?`,
-      sayIds: [`w_${w[1]}`],
-      show: `<span style="font-size:36px;font-weight:700">${w[1]}</span>`,
-      opts: shuf([w, ...others]).map(x => ({ h: x[0], v: x[1] })),
-      ans: w[1],
-      winIds: [`w_${w[1]}`]
-    };
-  },
-  tambah(t, used, prev) {
-    let a = 1 + rnd(3), b = 1 + rnd(Math.min(3, 5 - a)), e = pick(t.pool);
-    for (let k = 0; k < 12; k++) {
-      a = 1 + rnd(3);
-      b = 1 + rnd(Math.min(3, 5 - a));
-      if (!used.has(`tambah:${a}+${b}`) && !prev.has(`tambah:${a}+${b}`)) break;
-    }
-    used.add(`tambah:${a}+${b}`);
-    return {
-      text: 'Berapa jumlah semuanya?',
-      sayIds: ['q_tambah'],
-      show: e.repeat(a) + ' ➕ ' + e.repeat(b),
-      opts: opts3(a + b, [1,2,3,4,5]),
-      ans: a + b,
-      winIds: [`num_${a}`, 'tambah', `num_${b}`, 'sama_dengan', `num_${a + b}`]
-    };
-  },
-  kurang(t, used, prev) {
-    let a = 2 + rnd(4), b = 1 + rnd(a - 1), e = pick(t.pool);
-    for (let k = 0; k < 12; k++) {
-      a = 2 + rnd(4);
-      b = 1 + rnd(a - 1);
-      if (!used.has(`kurang:${a}-${b}`) && !prev.has(`kurang:${a}-${b}`)) break;
-    }
-    used.add(`kurang:${a}-${b}`);
-    return {
-      text: 'Berapa sisanya sekarang?',
-      sayIds: ['q_kurang'],
-      show: e.repeat(a) + ' ➖ ' + e.repeat(b),
-      opts: opts3(a - b, [1,2,3,4,5]),
-      ans: a - b,
-      winIds: [`num_${a}`, 'kurang', `num_${b}`, 'sisa', `num_${a - b}`]
-    };
-  },
-  tulis(t, used, prev) {
-    const c = pickUnique(t.trace, used, 'tulis', prev), isNum = /\d/.test(c);
-    return {
-      text: `Ayo tebalkan ${isNum ? 'angka' : 'huruf'} ${c}`,
-      sayIds: [isNum ? 'q_tulis_angka' : 'q_tulis_huruf', isNum ? `num_${c}` : `let_${c}`],
-      trace: c,
-      ans: c,
-      winIds: [isNum ? 'hebat_ini_angka' : 'hebat_ini_huruf', isNum ? `num_${c}` : `let_${c}`]
-    };
-  },
-  emo(t, used, prev) {
-    const e = pickUnique(EMO, used, 'emo', prev);
-    return {
-      text: `Mana wajah yang ${e[1]}?`,
-      sayIds: ['q_emo', `emo_${e[1]}`],
-      show: '🙂',
-      opts: opts3(e[0], EMO.map(x => x[0])),
-      ans: e[0],
-      winIds: ['ini_wajah', `emo_${e[1]}`]
-    };
-  },
-  hij_tebak(t, used, prev) {
-    const item = pickUnique(HIJAIYAH, used, 'hij_tebak', prev);
-    return {
-      text: `Mana huruf hijaiyah "${item.name}"?`,
-      sayIds: ['q_hijaiyah', item.id],
-      show: `<span style="font-size:38px;font-weight:700">${item.name}</span>`,
-      opts: opts3(item.ch, HIJAIYAH.map(x => x.ch), 'arab-opt'),
-      ans: item.ch,
-      winIds: ['hebat_ini_hijaiyah', item.id]
-    };
-  },
-  hij_nama(t, used, prev) {
-    const item = pickUnique(HIJAIYAH, used, 'hij_nama', prev);
-    return {
-      text: 'Apa nama huruf hijaiyah ini?',
-      sayIds: ['huruf'],
-      show: `<span class="big arab">${item.ch}</span>`,
-      opts: opts3(item.name, HIJAIYAH.map(x => x.name), 'txt-opt'),
-      ans: item.name,
-      winIds: ['hebat_ini_hijaiyah', item.id]
-    };
-  },
-  hij_tulis(t, used, prev) {
-    const item = pickUnique(HIJAIYAH, used, 'hij_tulis', prev);
-    return {
-      text: `Ayo tebalkan huruf hijaiyah "${item.name}"`,
-      sayIds: ['q_tulis_hijaiyah', item.id],
-      trace: item.ch,
-      isArab: true,
-      ans: item.ch,
-      winIds: ['hebat_ini_hijaiyah', item.id]
-    };
-  },
-  har_baca(t, used, prev) {
-    const card = pickUnique(HARAKAT_CARDS, used, 'har_baca', prev);
-    const sameBase = HARAKAT_CARDS.filter(x => x.glyph[0] === card.glyph[0] && x.read !== card.read).map(x => x.read);
-    const wrong = shuf(sameBase).slice(0, 2);
-    return {
-      text: 'Bagaimana cara membaca huruf ini?',
-      sayIds: ['q_harakat_bunyi'],
-      show: `<span class="big arab">${card.glyph}</span>`,
-      opts: shuf([card.read, ...wrong]).map(v => ({ h: v.toUpperCase(), v, cls: 'txt-opt' })),
-      ans: card.read,
-      winIds: ['bacaannya', card.sylId]
-    };
-  },
-  har_jenis(t, used, prev) {
-    const card = pickUnique(HARAKAT_CARDS, used, 'har_jenis', prev);
-    return {
-      text: 'Tanda baca apakah yang ada di huruf ini?',
-      sayIds: ['q_harakat_jenis'],
-      show: `<span class="big arab">${card.glyph}</span>`,
-      opts: opts3(card.harName, ['Fathah', 'Kasrah', 'Dhomah'], 'txt-opt'),
-      ans: card.harName,
-      winIds: [card.harId]
-    };
-  }
-};
-
-function build(t, topicIdx) {
-  const storeKey = `prev_qs_${topicIdx}`;
-  let prevSet = new Set();
-  try {
-    prevSet = new Set(JSON.parse(localStorage.getItem(storeKey) || '[]'));
-  } catch (e) {}
-
-  const used = new Set();
-  const chosenTypes = shuf(t.types).slice(0, 7);
-  const qs = chosenTypes.map(k => GEN[k](t, used, prevSet));
-
-  try {
-    localStorage.setItem(storeKey, JSON.stringify([...used]));
-  } catch (e) {}
-  return qs;
-}
-
-/* ====== TAMPILAN MENU & KUIS ====== */
-function home() {
-  S = null;
-  stopSpeech();
-  $('#app').style.cssText = '';
-  $('#app').innerHTML = `
-    <div class="logo">
-      <div class="mascot-wrap">
-        <div class="speech-bubble">Halo! Pilih petualanganmu yuk! 🎒</div>
-        ${owlSVG()}
-      </div>
-      <h1>Belajar Seru<br>TK A</h1>
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed top-5 right-5 z-50 transform transition-all duration-300 translate-x-full opacity-0">
+        <div class="bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-medium">
+            <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">Berhasil disimpan!</span>
+        </div>
     </div>
-    <div class="tabs">
-      <button class="tab ${SEM === 1 ? 'on' : ''}" onclick="setSem(1)">Semester 1</button>
-      <button class="tab ${SEM === 2 ? 'on' : ''}" onclick="setSem(2)">Semester 2</button>
-      <button class="tab ${SEM === 3 ? 'on' : ''}" onclick="setSem(3)">🕌 Al-Qur'an</button>
-    </div>
-    <div class="grid">
-      ${TOPICS.map((t, i) => t.sem !== SEM ? '' : `
-        <button class="topic" style="--c:${t.c};--d:${t.d}" onclick="start(${i})">
-          <span class="topic-tag">${t.tag}</span>
-          <span class="ic">${t.ic}</span>
-          <b>${t.n}</b>
-          <small>${t.s}</small>
-        </button>`).join('')}
-    </div>`;
-  if (!welcomePlayed) {
-    setTimeout(tryAutoWelcome, 350);
-  }
-}
 
-function start(i) {
-  welcomePlayed = true;
-  unlockSharedAudio();
-  playSfx('pop');
-  const qs = build(TOPICS[i], i);
-  S = { t: i, qs, i: 0, ok: 0, first: true };
-  ask();
-}
-
-function ask() {
-  const q = S.qs[S.i];
-  S.first = true;
-  S.lock = false;
-  const T = TOPICS[S.t];
-  $('#app').style.cssText = `--c:${T.c};--d:${T.d}`;
-
-  const sp = h => {
-    if (h.includes('<')) return h;
-    const g = window.Intl && Intl.Segmenter
-      ? [...new Intl.Segmenter().segment(h)].map(x => x.segment)
-      : [...h];
-    return g.map(c => c === ' ' ? ' ' : `<span>${c}</span>`).join('');
-  };
-
-  $('#app').innerHTML = `
-    <div class="top">
-      <button class="back" onclick="playSfx('pop');home()" aria-label="Menu">🏠</button>
-      <div class="dots">${S.qs.map((_, k) => `<i class="${k < S.i ? 'on' : ''}">⭐</i>`).join('')}</div>
-    </div>
-    <div class="q">
-      <div class="q-title">${q.text}</div>
-      <div class="show"${q.trace ? ' style="min-height:0;padding:8px"' : ''}>
-        ${q.trace ? '<canvas id="cv" width="320" height="320"></canvas>' : sp(q.show)}
-      </div>
-      <button class="say" onclick="saySeq(S.qs[S.i].sayIds)" aria-label="Dengar soal">
-        <span>🦉</span>
-        <span>Dengar lagi</span>
-        <span class="wave"><i></i><i></i><i></i></span>
-      </button>
-      ${q.trace ? `
-        <div class="opts2">
-          <button class="btn g" onclick="playSfx('pop');clr()">🗑️ Hapus</button>
-          <button class="btn" onclick="cek()">✅ Selesai</button>
-        </div>` : ''}
-      <div class="opts">
-        ${(q.opts || []).map((o, j) => `<button class="opt ${o.cls || ''}" data-j="${j}" onclick="jawab(${j})">${o.h}</button>`).join('')}
-      </div>
-    </div>`;
-
-  if (q.trace) setupCanvas(q.trace, q.isArab);
-  setTimeout(() => saySeq(q.sayIds), 220);
-}
-
-function jawab(j) {
-  const q = S.qs[S.i];
-  const b = document.querySelector(`.opt[data-j="${j}"]`);
-  if (S.lock || b.classList.contains('good')) return;
-
-  if (String(q.opts[j].v) === String(q.ans)) {
-    playSfx('win');
-    b.classList.add('good');
-    burst(b);
-    if (S.first) S.ok++;
-    S.lock = true;
-    sayThen(['benar', ...q.winIds], adv);
-  } else {
-    playSfx('wrong');
-    S.first = false;
-    b.classList.add('bad');
-    saySeq(['coba_lagi']);
-    setTimeout(() => b.classList.remove('bad'), 420);
-  }
-}
-
-/* ====== LOGIKA MENEBALKAN HURUF, ANGKA, & HIJAIYAH ====== */
-let CV = null;
-function setupCanvas(ch, isArab = false) {
-  const c = $('#cv'), x = c.getContext('2d');
-  const mk = () => { const k = document.createElement('canvas'); k.width = k.height = 320; return k; };
-  const ink = mk(), msk = mk(), ix = ink.getContext('2d'), mx = msk.getContext('2d');
-  const F = isArab
-    ? '700 220px "Noto Naskh Arabic","Traditional Arabic",serif'
-    : '700 270px Fredoka,"Comic Sans MS",system-ui,sans-serif';
-  const yPos = isArab ? 168 : 172;
-  const txt = (g, m) => { g.font = F; g.textAlign = 'center'; g.textBaseline = 'middle'; g[m + 'Text'](ch, 160, yPos); };
-  mx.fillStyle = '#000';
-  mx.strokeStyle = '#000';
-  mx.lineWidth = 18;
-  mx.lineJoin = 'round';
-  txt(mx, 'fill');
-  txt(mx, 'stroke');
-
-  CV = { c, x, ix, ink, msk, mx, ch, drawing: false, last: null, done: false };
-  CV.guide = () => {
-    x.clearRect(0, 0, 320, 320);
-    x.fillStyle = 'rgba(130,130,170,.24)';
-    txt(x, 'fill');
-    x.setLineDash([10, 10]);
-    x.lineWidth = 4;
-    x.strokeStyle = '#8a86b5';
-    txt(x, 'stroke');
-    x.setLineDash([]);
-  };
-  CV.guide();
-
-  const pt = e => {
-    const r = c.getBoundingClientRect();
-    return [(e.clientX - r.left) * 320 / r.width, (e.clientY - r.top) * 320 / r.height];
-  };
-  const seg = (a, b) => {
-    [[x, '#ff6b6b'], [ix, '#000']].forEach(([g, col]) => {
-      g.strokeStyle = col;
-      g.lineWidth = 22;
-      g.lineCap = 'round';
-      g.lineJoin = 'round';
-      g.beginPath();
-      g.moveTo(a[0], a[1]);
-      g.lineTo(b[0] + 0.01, b[1]);
-      g.stroke();
-    });
-  };
-
-  c.onpointerdown = e => {
-    if (CV.done) return;
-    CV.drawing = true;
-    CV.last = pt(e);
-    c.setPointerCapture(e.pointerId);
-    seg(CV.last, CV.last);
-    e.preventDefault();
-  };
-  c.onpointermove = e => {
-    if (!CV.drawing) return;
-    const p = pt(e);
-    seg(CV.last, p);
-    CV.last = p;
-  };
-  c.onpointerup = c.onpointercancel = () => { CV.drawing = false; };
-}
-
-function clr() {
-  if (!CV) return;
-  CV.guide();
-  CV.ix.clearRect(0, 0, 320, 320);
-}
-
-function cek() {
-  if (!CV || CV.done) return;
-  const m = CV.mx.getImageData(0, 0, 320, 320).data;
-  const d = CV.ix.getImageData(0, 0, 320, 320).data;
-  let M = 0, I = 0, O = 0;
-  for (let k = 3; k < m.length; k += 4) {
-    const a = m[k] > 128, b = d[k] > 128;
-    if (a) M++;
-    if (b) I++;
-    if (a && b) O++;
-  }
-  const q = S.qs[S.i];
-  if (I > 0 && O / M >= 0.35 && O / I >= 0.35) {
-    playSfx('win');
-    CV.done = true;
-    if (S.first) S.ok++;
-    burst($('#cv'));
-    sayThen(q.winIds, adv);
-  } else {
-    playSfx('wrong');
-    S.first = false;
-    saySeq([I === 0 ? 'tebalkan_dulu' : 'hampir_pas']);
-    clr();
-  }
-}
-
-/* ====== EFEK PARTIKEL BINTANG ====== */
-function burst(el) {
-  const r = el.getBoundingClientRect();
-  const E = ['⭐', '✨', '🎉', '💛', '🌟', '🎈'];
-  for (let k = 0; k < 14; k++) {
-    const f = document.createElement('div');
-    f.className = 'fx';
-    f.textContent = pick(E);
-    f.style.left = (r.left + r.width / 2) + 'px';
-    f.style.top = (r.top + r.height / 2) + 'px';
-    f.style.setProperty('--x', (rnd(280) - 140) + 'px');
-    f.style.setProperty('--y', (-70 - rnd(190)) + 'px');
-    f.style.setProperty('--r', (rnd(360) - 180) + 'deg');
-    document.body.appendChild(f);
-    setTimeout(() => f.remove(), 1300);
-  }
-}
-
-/* ====== LAYAR AKHIR ====== */
-function fin() {
-  playSfx('fanfare');
-  const n = S.qs.length;
-  const st = S.ok >= n - 1 ? 3 : S.ok >= n / 2 ? 2 : 1;
-  $('#app').innerHTML = `
-    <div class="end">
-      <div class="mascot-wrap">${owlSVG('happy')}</div>
-      <div class="stars">${'<span>⭐</span>'.repeat(st)}</div>
-      <h1>Hebat! 🎉</h1>
-      <p style="font-size:18px;margin:8px 0 18px">Kamu menjawab <b>${S.ok}</b> dari <b>${n}</b> soal dengan benar!</p>
-      <button class="btn" onclick="start(${S.t})">🔄 Main Lagi</button>
-      <button class="btn g" onclick="playSfx('pop');home()">🏠 Menu Utama</button>
-    </div>`;
-  saySeq(['hebat_selesai']);
-  burst($('.stars'));
-}
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
-
-home();
-</script>
+    <!-- Main Script dengan Cache Busting -->
+    <script src="script.js?v=2"></script>
 </body>
 </html>
