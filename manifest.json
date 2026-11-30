@@ -2,7 +2,7 @@
   "name": "Jurnal Ceria TK — Catatan Kegiatan Siswa",
   "short_name": "Jurnal TK",
   "description": "Aplikasi pencatatan kegiatan harian dan perkembangan siswa TK terintegrasi Google Sheets.",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f8fafc",
