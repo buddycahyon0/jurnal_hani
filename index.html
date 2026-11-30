@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jurnal Kegiatan Siswa TK</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="pb-20 md:pb-8">
+
+    <!-- Header Aplikasi -->
+    <header class="bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="bg-white/20 p-2 rounded-xl backdrop-blur-xs">
+                    <i data-lucide="book-open-check" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight">Jurnal Ceria TK</h1>
+                    <p class="text-xs text-blue-100">Catatan Harian & Perkembangan Anak</p>
+                </div>
+            </div>
+            
+            <!-- Badge Indikator Status Koneksi -->
+            <div id="connectionBadge" class="px-3 py-1.5 bg-white/15 rounded-xl flex items-center gap-2 text-xs font-semibold border border-white/20 backdrop-blur-xs">
+                <span id="statusDot" class="w-2 h-2 rounded-full bg-amber-300 animate-pulse"></span>
+                <span id="statusLabel">Memeriksa Koneksi...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigasi Desktop (Tab Atas) -->
+    <nav class="hidden md:flex max-w-5xl mx-auto px-4 mt-6 gap-2">
+        <button onclick="switchTab('input')" id="desk-tab-input" class="nav-btn active flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-blue-600 text-white shadow-sm shadow-blue-600/20">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i> Catat Kegiatan
+        </button>
+        <button onclick="switchTab('dashboard')" id="desk-tab-dashboard" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-white text-slate-600 hover:bg-blue-50/60 border border-slate-200">
+            <i data-lucide="layout-list" class="w-4 h-4"></i> Dashboard Data
+        </button>
+        <button onclick="switchTab('detail')" id="desk-tab-detail" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-white text-slate-600 hover:bg-blue-50/60 border border-slate-200">
+            <i data-lucide="user-check" class="w-4 h-4"></i> Detail & Riwayat Anak
+        </button>
+        <button onclick="switchTab('raport')" id="desk-tab-raport" class="nav-btn flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition bg-white text-slate-600 hover:bg-blue-50/60 border border-slate-200">
+            <i data-lucide="sparkles" class="w-4 h-4"></i> Rekap Narasi Raport
+        </button>
+    </nav>
+
+    <!-- Konten Utama -->
+    <main class="max-w-5xl mx-auto px-4 mt-5">
+
+        <!-- ========================================== -->
+        <!-- 1. HALAMAN FORM INPUT KEGIATAN             -->
+        <!-- ========================================== -->
+        <section id="view-input" class="tab-content">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Catat Kegiatan Baru</h2>
+                        <p class="text-xs text-slate-500">Data siswa & kegiatan tersinkronisasi dari Google Sheet</p>
+                    </div>
+                    <span id="autoDateBadge" class="text-xs font-medium bg-blue-50 text-blue-700 px-3 py-1.5 rounded-lg border border-blue-100">
+                        Memuat tanggal...
+                    </span>
+                </div>
+
+                <form id="activityForm" class="space-y-4">
+                    <!-- Dropdown Nama Anak dengan Fitur Search -->
+                    <div class="relative">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-sm font-semibold text-slate-700">Nama Anak <span class="text-rose-500">*</span></label>
+                            <span id="selectedNisBadge" class="hidden text-[11px] font-mono font-semibold bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-200">NIS: -</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="childSearchInput" autocomplete="off" placeholder="Cari nama atau NIS anak..." 
+                                class="w-full pl-10 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none" required>
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5"></i>
+                            <button type="button" id="clearChildSearch" class="hidden absolute right-3 top-3 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="x-circle" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <input type="hidden" id="selectedChildNis" value="">
+                        <!-- List Hasil Pencarian Dropdown -->
+                        <div id="childDropdownList" class="hidden absolute z-20 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-56 overflow-y-auto">
+                            <!-- Diisi via JavaScript dari Sheet DataSiswa -->
+                        </div>
+                    </div>
+
+                    <!-- Dropdown Kelas (Otomatis terisi saat pilih anak, tetap bisa diubah) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Kelas <span class="text-rose-500">*</span></label>
+                        <select id="classSelect" required class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none">
+                            <option value="">-- Pilih Kelas --</option>
+                            <option value="Kelompok Bermain (KB)">Kelompok Bermain (KB)</option>
+                            <option value="TK A - Bintang">TK A - Bintang</option>
+                            <option value="TK A - Bulan">TK A - Bulan</option>
+                            <option value="TK B - Matahari">TK B - Matahari</option>
+                            <option value="TK B - Pelangi">TK B - Pelangi</option>
+                        </select>
+                    </div>
+
+                    <!-- Nama Kegiatan (Dropdown Saran dari Sheet + Bisa Ketik Manual) -->
+                    <div class="relative">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama Kegiatan <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <input type="text" id="activityNameInput" autocomplete="off" placeholder="Pilih dari daftar atau ketik kegiatan baru..." required
+                                class="w-full pl-3.5 pr-10 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none">
+                            <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3.5 pointer-events-none"></i>
+                        </div>
+                        <div id="activityDropdownList" class="hidden absolute z-20 w-full mt-1 bg-white border border-slate-200 rounded-xl shadow-lg max-h-48 overflow-y-auto">
+                            <!-- Diisi via JavaScript dari Sheet DaftarKegiatan -->
+                        </div>
+                    </div>
+
+                    <!-- Catatan Guru -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Catatan Observasi Guru <span class="text-rose-500">*</span></label>
+                        <textarea id="teacherNotesInput" rows="3" placeholder="Tuliskan perkembangan, sikap, atau kemandirian anak saat berkegiatan..." required
+                            class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition outline-none"></textarea>
+                    </div>
+
+                    <!-- Upload Foto (Opsional) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Kegiatan <span class="text-xs font-normal text-slate-400">(Opsional)</span></label>
+                        <div class="flex items-center justify-center w-full">
+                            <label for="photoUploadInput" class="flex flex-col items-center justify-center w-full h-32 border-2 border-blue-200 border-dashed rounded-xl cursor-pointer bg-blue-50/40 hover:bg-blue-50 transition relative overflow-hidden">
+                                <div id="uploadPlaceholder" class="flex flex-col items-center justify-center pt-5 pb-6 text-center px-4">
+                                    <i data-lucide="camera" class="w-7 h-7 text-blue-600 mb-1.5"></i>
+                                    <p class="text-xs text-slate-600 font-medium">Ketuk untuk ambil foto atau pilih dari galeri</p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">Otomatis dikompres & di-rename sesuai NIS & Kegiatan</p>
+                                </div>
+                                <img id="photoPreview" class="hidden absolute inset-0 w-full h-full object-cover" alt="Preview Foto">
+                                <input id="photoUploadInput" type="file" accept="image/*" capture="environment" class="hidden" />
+                            </label>
+                        </div>
+                        <button type="button" id="removePhotoBtn" class="hidden mt-2 text-xs text-rose-600 font-medium flex items-center gap-1 hover:underline">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Foto
+                        </button>
+                    </div>
+
+                    <!-- Tombol Simpan -->
+                    <div class="pt-2">
+                        <button type="submit" id="submitBtn" class="w-full bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-blue-600/25 transition flex items-center justify-center gap-2 text-base">
+                            <i data-lucide="save" class="w-5 h-5"></i>
+                            <span>Simpan Catatan Kegiatan</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 2. DASHBOARD DATA & FILTER                 -->
+        <!-- ========================================== -->
+        <section id="view-dashboard" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Dashboard Kegiatan Siswa</h2>
+                        <p class="text-xs text-slate-500">Total <span id="totalRecordsCount" class="font-bold text-blue-600">0</span> catatan tersimpan</p>
+                    </div>
+                    <button onclick="fetchDataFromSheet()" class="self-start sm:self-auto flex items-center gap-1.5 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 px-3.5 py-2 rounded-xl transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Segarkan Data
+                    </button>
+                </div>
+
+                <!-- Panel Filter -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 mb-5 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Nama Anak</label>
+                        <select id="filterChild" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Anak</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Kelas</label>
+                        <select id="filterClass" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Kelas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Bulan</label>
+                        <select id="filterMonth" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Bulan</option>
+                            <option value="Januari">Januari</option>
+                            <option value="Februari">Februari</option>
+                            <option value="Maret">Maret</option>
+                            <option value="April">April</option>
+                            <option value="Mei">Mei</option>
+                            <option value="Juni">Juni</option>
+                            <option value="Juli">Juli</option>
+                            <option value="Agustus">Agustus</option>
+                            <option value="September">September</option>
+                            <option value="Oktober">Oktober</option>
+                            <option value="November">November</option>
+                            <option value="Desember">Desember</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Semester</label>
+                        <select id="filterSemester" onchange="applyDashboardFilters()" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-medium outline-none focus:border-blue-500">
+                            <option value="">Semua Semester</option>
+                            <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+                            <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Tabel Data Responsif -->
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">Waktu & Kode</th>
+                                <th class="py-3 px-4 font-semibold">Nama Anak & Kelas</th>
+                                <th class="py-3 px-4 font-semibold">Kegiatan & Catatan</th>
+                                <th class="py-3 px-4 font-semibold text-center">Foto</th>
+                                <th class="py-3 px-4 font-semibold text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboardTableBody" class="divide-y divide-slate-200 text-sm">
+                            <!-- Diisi via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 3. HALAMAN DETAIL & RIWAYAT ANAK           -->
+        <!-- ========================================== -->
+        <section id="view-detail" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 mb-5">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Pilih Siswa untuk Melihat Portofolio Kegiatan:</label>
+                <select id="detailChildSelect" onchange="renderChildTimeline()" class="w-full md:w-1/2 px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="">-- Pilih Nama Anak --</option>
+                </select>
+            </div>
+
+            <!-- Profil Singkat & Timeline Kegiatan -->
+            <div id="childDetailContainer" class="hidden space-y-4">
+                <div class="bg-gradient-to-r from-blue-600 via-blue-500 to-sky-500 text-white rounded-2xl p-5 shadow-md shadow-blue-600/15 flex items-center justify-between">
+                    <div>
+                        <span id="detailChildClass" class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-md">Kelas</span>
+                        <h3 id="detailChildName" class="text-xl font-bold mt-1.5">Nama Siswa</h3>
+                        <p id="detailChildStats" class="text-xs text-blue-100 mt-0.5">0 Catatan Kegiatan</p>
+                    </div>
+                    <div class="bg-white/15 p-3 rounded-2xl">
+                        <i data-lucide="award" class="w-8 h-8 text-white"></i>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Riwayat Kegiatan -->
+                <div id="childTimelineGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Kartu kegiatan diisi via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- 4. FITUR REKAP RAPORT (SIAP AI)            -->
+        <!-- ========================================== -->
+        <section id="view-raport" class="tab-content hidden">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7 max-w-3xl mx-auto">
+                <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100">
+                    <div class="bg-indigo-100 text-indigo-600 p-2.5 rounded-xl">
+                        <i data-lucide="sparkles" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Rekap Bahan Narasi Raport</h2>
+                        <p class="text-xs text-slate-500">Kumpulkan otomatis seluruh catatan anak untuk dibuatkan narasi raport oleh AI</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">1. Pilih Nama Anak</label>
+                        <select id="raportChildSelect" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:border-indigo-500">
+                            <option value="">-- Pilih Anak --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">2. Pilih Semester</label>
+                        <select id="raportSemesterSelect" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium outline-none focus:border-indigo-500">
+                            <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+                            <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button onclick="generateRaportPrompt()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-5 rounded-xl shadow-md shadow-indigo-600/20 transition flex items-center justify-center gap-2 text-sm mb-6">
+                    <i data-lucide="file-text" class="w-4 h-4"></i>
+                    <span>Gabungkan Catatan & Buat Prompt AI</span>
+                </button>
+
+                <!-- Area Hasil Gabungan -->
+                <div id="raportResultBox" class="hidden space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-700">Hasil Rekap & Instruksi AI (Siap Salin):</span>
+                        <button onclick="copyRaportText()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Teks
+                        </button>
+                    </div>
+                    <textarea id="raportOutputTextarea" rows="11" readonly class="w-full p-4 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-700 leading-relaxed focus:outline-none"></textarea>
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0"></i>
+                        <span>Tips: Klik <b>Salin Teks</b>, lalu tempel (Paste) langsung ke Gemini atau ChatGPT untuk menghasilkan narasi raport Kurikulum Merdeka yang hangat dan profesional.</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Navigasi Bawah Khusus Mobile (Android Friendly) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around items-center py-2 px-1 z-30 shadow-[0_-2px_10px_rgba(0,0,0,0.04)]">
+        <button onclick="switchTab('input')" id="mob-tab-input" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-blue-600 font-bold">
+            <i data-lucide="plus-circle" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Catat</span>
+        </button>
+        <button onclick="switchTab('dashboard')" id="mob-tab-dashboard" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-slate-500 font-medium">
+            <i data-lucide="layout-list" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Data</span>
+        </button>
+        <button onclick="switchTab('detail')" id="mob-tab-detail" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-slate-500 font-medium">
+            <i data-lucide="user-check" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Riwayat Anak</span>
+        </button>
+        <button onclick="switchTab('raport')" id="mob-tab-raport" class="mob-nav-btn flex flex-col items-center justify-center w-full py-1 text-slate-500 font-medium">
+            <i data-lucide="sparkles" class="w-5 h-5 mb-0.5"></i>
+            <span class="text-[10px]">Rekap Raport</span>
+        </button>
+    </nav>
+
+    <!-- Modal Preview Foto Besar -->
+    <div id="modalPhoto" onclick="toggleModal('modalPhoto')" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+        <div class="max-w-lg w-full bg-white rounded-2xl overflow-hidden shadow-2xl" onclick="event.stopPropagation()">
+            <img id="modalPhotoImg" src="" alt="Foto Kegiatan" class="w-full max-h-[70vh] object-contain bg-slate-900">
+            <div class="p-4 flex items-center justify-between">
+                <p id="modalPhotoCaption" class="text-xs font-semibold text-slate-700"></p>
+                <button onclick="toggleModal('modalPhoto')" class="px-3 py-1.5 bg-slate-200 rounded-lg text-xs font-bold text-slate-700">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="fixed top-5 right-5 z-50 transform transition-all duration-300 translate-x-full opacity-0">
+        <div class="bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs font-medium">
+            <i id="toastIcon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toastMessage">Berhasil disimpan!</span>
+        </div>
+    </div>
+
+    <!-- Main Script -->
+    <script src="script.js"></script>
+</body>
+</html>
