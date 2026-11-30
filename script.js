@@ -73,16 +73,16 @@ function setConnectionStatus(status) {
 
     if (status === 'active') {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-        label.textContent = 'Sheet Aktif (3 Tab)';
+        label.textContent = 'Data Sync Active';
     } else if (status === 'connecting') {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping';
-        label.textContent = 'Menyinkronkan Sheet...';
+        label.textContent = 'Syncing Data...';
     } else if (status === 'error') {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
-        label.textContent = 'Koneksi Gagal';
+        label.textContent = 'Sync Failed';
     } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
-        label.textContent = 'Mode Simulasi';
+        label.textContent = 'Offline / Simulasi';
     }
 }
 
