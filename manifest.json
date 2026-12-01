@@ -1,25 +1,25 @@
 {
-  "name": "Jurnal Ceria TK — Catatan Kegiatan Siswa",
-  "short_name": "Jurnal TK",
-  "description": "Aplikasi pencatatan kegiatan harian dan perkembangan siswa TK terintegrasi Google Sheets.",
-  "version": "1.0.3",
-  "start_url": "./index.html",
-  "display": "standalone",
-  "background_color": "#f8fafc",
-  "theme_color": "#2563eb",
-  "orientation": "portrait",
-  "icons": [
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/3426/3426653.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "https://cdn-icons-png.flaticon.com/512/3426/3426653.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+"name": "Jurnal Ceria TK — Catatan Kegiatan Siswa",
+"short_name": "Jurnal TK",
+"description": "Aplikasi pencatatan kegiatan harian dan perkembangan siswa TK terintegrasi Google Sheets.",
+"version": "1.0.5",
+"start_url": "./index.html",
+"display": "standalone",
+"background_color": "#2563eb",
+"theme_color": "#2563eb",
+"orientation": "portrait",
+"icons": [
+{
+"src": "Icons.png",
+"sizes": "192x192",
+"type": "image/png",
+"purpose": "any maskable"
+},
+{
+"src": "Icons.png",
+"sizes": "512x512",
+"type": "image/png",
+"purpose": "any maskable"
+}
+]
 }
