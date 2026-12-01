@@ -5,37 +5,36 @@ const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzOvUpcwqzZOiNN
 
 // Data Cadangan (hanya dipakai jika GAS_WEB_APP_URL masih kosong / mode simulasi)
 const FALLBACK_STUDENTS = [
-    { nis: "202601", nama: "Aisyah Putri", kelas: "TK A - Bintang" },
-    { nis: "202602", nama: "Arka Pratama", kelas: "TK B - Matahari" },
-    { nis: "202603", nama: "Bima Sakti", kelas: "TK A - Bulan" },
-    { nis: "202604", nama: "Cinta Kirana", kelas: "TK B - Pelangi" },
-    { nis: "202605", nama: "Daffa Alfarizi", kelas: "Kelompok Bermain (KB)" }
+    { kelas: "A1-Helper-Class", nis: "1001", nama: "ALSHAFA PUTRI MISHA" },
+    { kelas: "A1-Helper-Class", nis: "1002", nama: "AQILA NEIRA MAHESWARI" },
+    { kelas: "A2-Honest-Class", nis: "1014", nama: "AATHAR MAHER ASKARI" },
+    { kelas: "A3-Polite-Class", nis: "1027", nama: "ALMEERA ZHIFARA AZIZAH" }
 ];
 
 const FALLBACK_ACTIVITIES = [
-    "Menyusun Balok Menara",
-    "Melukis dengan Jari (Finger Painting)",
-    "Mewarnai Gambar Pemandangan",
-    "Bermain Peran & Bercerita",
-    "Senam Ceria Pagi"
+    { subTopic: "Day And Night Around Me", namaKegiatan: "a. Kartu Sorot Siang & Malam" },
+    { subTopic: "Day And Night Around Me", namaKegiatan: "b. Gores Bintang Garam Gelap" },
+    { subTopic: "Sky Full Wonder", namaKegiatan: "a. Teropong Kata Langit" },
+    { subTopic: "All About Plants", namaKegiatan: "a. Detektif Bagian Tanaman" }
 ];
 
 const SAMPLE_RECORDS = [
     {
         id: "1",
-        kodeKegiatan: "KEG-20261128-1042",
-        nis: "202601",
-        timestamp: "28/11/2026 08:30:15",
-        tanggal: "28 November 2026",
+        kodeKegiatan: "KEG-20261202-1042",
+        nis: "1001",
+        timestamp: "02/12/2026 08:30:15",
+        tanggal: "2 Desember 2026",
         jam: "08:30",
-        bulan: "November",
+        bulan: "Desember",
         tahun: "2026",
         semester: "Semester 1 (Ganjil)",
-        namaAnak: "Aisyah Putri",
-        kelas: "TK A - Bintang",
-        kegiatan: "Menyusun Balok Menara",
-        catatan: "Aisyah mampu bekerja sama dengan teman saat menyusun menara balok tinggi dan sabar menunggu giliran.",
-        linkFoto: "https://placehold.co/600x400/2563eb/ffffff?text=Kegiatan+Balok+Aisyah"
+        namaAnak: "ALSHAFA PUTRI MISHA",
+        kelas: "A1-Helper-Class",
+        subTopic: "All About Plants",
+        kegiatan: "a. Detektif Bagian Tanaman",
+        catatan: "Alshafa mampu mengamati bagian akar, batang, dan daun tanaman dengan antusias serta menceritakan fungsinya.",
+        linkFoto: "https://placehold.co/600x400/2563eb/ffffff?text=Kegiatan+Tanaman+Alshafa"
     }
 ];
 
@@ -48,21 +47,21 @@ let state = {
 };
 
 // ==========================================
-// 1. INISIALISASI HALAMAN
+// 1. INISIALISASI APLIKASI
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     lucide.createIcons();
-    updateDateTimeInfo();
-    setupSearchableStudentDropdown();
+    updateLiveDateBadge();
+    setupStudentDropdown();
     setupActivityDropdown();
-    setupPhotoCompression();
-    
+    setupPhotoUpload();
+    populateAllDropdowns();
+
     if (state.gasUrl) {
-        setConnectionStatus('connecting');
-        fetchDataFromSheet();
+        setConnectionStatus('checking');
+        fetchDataFromSheet(true);
     } else {
         setConnectionStatus('local');
-        populateAllDropdowns();
         renderDashboardTable(state.records);
     }
 });
@@ -70,19 +69,18 @@ document.addEventListener('DOMContentLoaded', () => {
 function setConnectionStatus(status) {
     const dot = document.getElementById('statusDot');
     const label = document.getElementById('statusLabel');
-
     if (status === 'active') {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
         label.textContent = 'Data Sync Active';
-    } else if (status === 'connecting') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 animate-ping';
-        label.textContent = 'Syncing Data...';
+    } else if (status === 'checking') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-pulse';
+        label.textContent = 'Menyinkronkan...';
     } else if (status === 'error') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400';
-        label.textContent = 'Sync Failed';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+        label.textContent = 'Koneksi Terputus';
     } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300';
-        label.textContent = 'Offline / Simulasi';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-200';
+        label.textContent = 'Mode Lokal (Simulasi)';
     }
 }
 
@@ -91,102 +89,122 @@ function setConnectionStatus(status) {
 // ==========================================
 function getTimeMetadata() {
     const now = new Date();
-    const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-    
-    const day = String(now.getDate()).padStart(2, '0');
-    const monthIndex = now.getMonth();
-    const monthName = months[monthIndex];
-    const year = now.getFullYear();
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    const seconds = String(now.getSeconds()).padStart(2, '0');
-
-    const semester = (monthIndex >= 6) ? "Semester 1 (Ganjil)" : "Semester 2 (Genap)";
+    const bulanIndo = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+    const bulanIndex = now.getMonth();
+    const semester = (bulanIndex >= 6) ? "Semester 1 (Ganjil)" : "Semester 2 (Genap)";
 
     return {
-        timestamp: `${day}/${String(monthIndex + 1).padStart(2, '0')}/${year} ${hours}:${minutes}:${seconds}`,
-        tanggal: `${day} ${monthName} ${year}`,
-        jam: `${hours}:${minutes}`,
-        bulan: monthName,
-        tahun: String(year),
+        timestamp: now.toLocaleString('id-ID'),
+        tanggal: `${now.getDate()} ${bulanIndo[bulanIndex]} ${now.getFullYear()}`,
+        jam: now.toTimeString().slice(0, 5),
+        bulan: bulanIndo[bulanIndex],
+        tahun: now.getFullYear().toString(),
         semester: semester
     };
 }
 
-function updateDateTimeInfo() {
+function updateLiveDateBadge() {
     const meta = getTimeMetadata();
-    document.getElementById('autoDateBadge').textContent = `${meta.tanggal} • ${meta.semester}`;
+    document.getElementById('autoDateBadge').textContent = `${meta.tanggal} • ${meta.semester.split(' ')[0]} ${meta.semester.split(' ')[1]}`;
 }
 
 // ==========================================
-// 3. SEARCHABLE DROPDOWN SISWA & AUTO-FILL KELAS
+// 3. DEPENDENT DROPDOWN 1: KELAS -> NAMA ANAK
 // ==========================================
-function setupSearchableStudentDropdown() {
+function setupStudentDropdown() {
+    const classSelect = document.getElementById('classSelect');
     const input = document.getElementById('childSearchInput');
+    const nisInput = document.getElementById('selectedChildNis');
+    const nisBadge = document.getElementById('selectedNisBadge');
     const list = document.getElementById('childDropdownList');
     const clearBtn = document.getElementById('clearChildSearch');
-    const nisHidden = document.getElementById('selectedChildNis');
-    const nisBadge = document.getElementById('selectedNisBadge');
-    const classSelect = document.getElementById('classSelect');
 
-    function renderList(filterText = '') {
+    // Saat Kelas diganti, reset nama anak & langsung tampilkan daftar siswa di kelas tersebut
+    classSelect.addEventListener('change', () => {
+        input.value = '';
+        nisInput.value = '';
+        nisBadge.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+
+        if (classSelect.value) {
+            input.placeholder = `Pilih atau cari siswa di ${classSelect.value}...`;
+            renderStudents('');
+            list.classList.remove('hidden');
+            input.focus();
+        } else {
+            input.placeholder = 'Pilih Kelas dulu, lalu cari nama anak...';
+            list.classList.add('hidden');
+        }
+    });
+
+    function renderStudents(filterText = '') {
         list.innerHTML = '';
+        const selectedClass = classSelect.value;
         const query = filterText.toLowerCase();
-        const filtered = state.students.filter(s => 
-            s.nama.toLowerCase().includes(query) || s.nis.toLowerCase().includes(query)
-        );
+
+        // Filter siswa berdasarkan Kelas yang dipilih (jika kelas sudah dipilih) + teks pencarian
+        const filtered = state.students.filter(s => {
+            const matchClass = !selectedClass || s.kelas === selectedClass;
+            const matchText = s.nama.toLowerCase().includes(query) || s.nis.toLowerCase().includes(query);
+            return matchClass && matchText;
+        });
 
         if (filtered.length === 0) {
-            list.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Siswa tidak ditemukan di tab DataSiswa. Tetap lanjutkan dengan nama "${filterText}".</div>`;
-        } else {
-            filtered.forEach(student => {
-                const item = document.createElement('div');
-                item.className = 'px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 cursor-pointer border-b border-slate-100 last:border-0 flex items-center justify-between';
-                item.innerHTML = `
-                    <div>
-                        <span class="font-semibold">${student.nama}</span>
-                        <span class="ml-2 text-[11px] font-mono text-slate-400">(${student.nis})</span>
-                    </div>
-                    <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${student.kelas || '-'}</span>
-                `;
-                item.onclick = () => {
-                    input.value = student.nama;
-                    nisHidden.value = student.nis;
-                    nisBadge.textContent = `NIS: ${student.nis}`;
-                    nisBadge.classList.remove('hidden');
-                    
-                    // Otomatis isi Kelas dari Sheet DataSiswa
-                    if (student.kelas) {
-                        ensureOptionExists(classSelect, student.kelas);
-                        classSelect.value = student.kelas;
-                    }
-                    
-                    list.classList.add('hidden');
-                    clearBtn.classList.remove('hidden');
-                };
-                list.appendChild(item);
-            });
+            list.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Siswa tidak ditemukan di kelas ini.</div>`;
+            return;
         }
+
+        filtered.forEach(student => {
+            const item = document.createElement('div');
+            item.className = 'px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 cursor-pointer flex items-center justify-between border-b border-slate-100 last:border-0';
+            item.innerHTML = `
+                <div>
+                    <div class="font-semibold">${student.nama}</div>
+                    <div class="text-[11px] text-slate-400">NIS: ${student.nis}${!selectedClass ? ` • ${student.kelas}` : ''}</div>
+                </div>
+                <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded">Pilih</span>
+            `;
+            item.onclick = () => {
+                input.value = student.nama;
+                nisInput.value = student.nis;
+                nisBadge.textContent = `NIS: ${student.nis}`;
+                nisBadge.classList.remove('hidden');
+
+                // Jika guru langsung mencari nama tanpa pilih kelas dulu, otomatis isi kelasnya
+                if (!classSelect.value && student.kelas) {
+                    ensureOptionExists(classSelect, student.kelas);
+                    classSelect.value = student.kelas;
+                }
+
+                list.classList.add('hidden');
+                clearBtn.classList.remove('hidden');
+            };
+            list.appendChild(item);
+        });
     }
 
     input.addEventListener('focus', () => {
-        renderList(input.value);
+        renderStudents(input.value);
         list.classList.remove('hidden');
     });
 
     input.addEventListener('input', () => {
-        nisHidden.value = '';
+        nisInput.value = '';
         nisBadge.classList.add('hidden');
-        renderList(input.value);
+        renderStudents(input.value);
         list.classList.remove('hidden');
         clearBtn.classList.toggle('hidden', input.value === '');
     });
 
     clearBtn.addEventListener('click', () => {
         input.value = '';
-        nisHidden.value = '';
+        nisInput.value = '';
         nisBadge.classList.add('hidden');
         clearBtn.classList.add('hidden');
+        renderStudents('');
         input.focus();
     });
 
@@ -198,37 +216,69 @@ function setupSearchableStudentDropdown() {
 }
 
 // ==========================================
-// 4. DROPDOWN SARAN KEGIATAN DARI SHEET
+// 4. DEPENDENT DROPDOWN 2: SUB TOPIC -> KEGIATAN
 // ==========================================
 function setupActivityDropdown() {
+    const subTopicSelect = document.getElementById('subTopicSelect');
     const input = document.getElementById('activityNameInput');
     const list = document.getElementById('activityDropdownList');
 
+    subTopicSelect.addEventListener('change', () => {
+        input.value = '';
+        if (subTopicSelect.value) {
+            input.placeholder = `Pilih kegiatan di "${subTopicSelect.value}"...`;
+            renderActivities('');
+            list.classList.remove('hidden');
+            input.focus();
+        } else {
+            input.placeholder = 'Pilih Sub Topic dulu, lalu pilih kegiatan...';
+            list.classList.add('hidden');
+        }
+    });
+
     function renderActivities(filterText = '') {
         list.innerHTML = '';
+        const selectedTopic = subTopicSelect.value;
         const query = filterText.toLowerCase();
-        const filtered = state.activities.filter(act => act.toLowerCase().includes(query));
+
+        const filtered = state.activities.filter(item => {
+            const matchTopic = !selectedTopic || item.subTopic === selectedTopic;
+            const matchText = item.namaKegiatan.toLowerCase().includes(query);
+            return matchTopic && matchText;
+        });
 
         if (filtered.length === 0) {
-            list.classList.add('hidden');
+            list.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Tidak ada kegiatan di daftar. Ketik langsung jika ingin membuat kegiatan baru.</div>`;
             return;
         }
 
-        filtered.forEach(act => {
+        filtered.forEach(itemObj => {
             const item = document.createElement('div');
-            item.className = 'px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 cursor-pointer border-b border-slate-100 last:border-0';
-            item.textContent = act;
+            item.className = 'px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-blue-700 cursor-pointer border-b border-slate-100 last:border-0 flex flex-col';
+            item.innerHTML = `
+                <span class="font-medium">${itemObj.namaKegiatan}</span>
+                ${!selectedTopic ? `<span class="text-[10px] text-slate-400">${itemObj.subTopic}</span>` : ''}
+            `;
             item.onclick = () => {
-                input.value = act;
+                input.value = itemObj.namaKegiatan;
+                if (!subTopicSelect.value && itemObj.subTopic) {
+                    subTopicSelect.value = itemObj.subTopic;
+                }
                 list.classList.add('hidden');
             };
             list.appendChild(item);
         });
-        list.classList.remove('hidden');
     }
 
-    input.addEventListener('focus', () => renderActivities(input.value));
-    input.addEventListener('input', () => renderActivities(input.value));
+    input.addEventListener('focus', () => {
+        renderActivities(input.value);
+        list.classList.remove('hidden');
+    });
+
+    input.addEventListener('input', () => {
+        renderActivities(input.value);
+        list.classList.remove('hidden');
+    });
 
     document.addEventListener('click', (e) => {
         if (!input.contains(e.target) && !list.contains(e.target)) {
@@ -248,7 +298,24 @@ function ensureOptionExists(selectEl, value) {
 }
 
 function populateAllDropdowns() {
-    // 1. Dropdown Nama Siswa (Dashboard, Detail, Raport)
+    // 1. Dropdown Kelas (Form Input & Filter Dashboard)
+    const masterClasses = state.students.map(s => s.kelas);
+    const recordClasses = state.records.map(r => r.kelas);
+    const allClasses = Array.from(new Set([...masterClasses, ...recordClasses])).filter(Boolean).sort();
+
+    ['classSelect', 'filterClass'].forEach(id => {
+        const el = document.getElementById(id);
+        const firstOption = el.options[0].outerHTML;
+        el.innerHTML = firstOption;
+        allClasses.forEach(cls => {
+            const opt = document.createElement('option');
+            opt.value = cls;
+            opt.textContent = cls;
+            el.appendChild(opt);
+        });
+    });
+
+    // 2. Dropdown Nama Siswa (Dashboard, Detail, Raport)
     const studentSelects = ['filterChild', 'detailChildSelect', 'raportChildSelect'];
     const masterNames = state.students.map(s => s.nama);
     const recordNames = state.records.map(r => r.namaAnak);
@@ -266,35 +333,29 @@ function populateAllDropdowns() {
         });
     });
 
-    // 2. Dropdown Kelas (Form Input & Filter Dashboard)
-    const masterClasses = state.students.map(s => s.kelas);
-    const recordClasses = state.records.map(r => r.kelas);
-    const defaultClasses = ["Kelompok Bermain (KB)", "TK A - Bintang", "TK A - Bulan", "TK B - Matahari", "TK B - Pelangi"];
-    const allClasses = Array.from(new Set([...defaultClasses, ...masterClasses, ...recordClasses])).filter(Boolean).sort();
-
-    ['classSelect', 'filterClass'].forEach(id => {
-        const el = document.getElementById(id);
-        const firstOption = el.options[0].outerHTML;
-        el.innerHTML = firstOption;
-        allClasses.forEach(cls => {
-            const opt = document.createElement('option');
-            opt.value = cls;
-            opt.textContent = cls;
-            el.appendChild(opt);
-        });
+    // 3. Dropdown Sub Topic Unik (Dari Sheet DaftarKegiatan)
+    const subTopicSelect = document.getElementById('subTopicSelect');
+    const firstTopicOpt = subTopicSelect.options[0].outerHTML;
+    subTopicSelect.innerHTML = firstTopicOpt;
+    const uniqueTopics = Array.from(new Set(state.activities.map(a => a.subTopic))).filter(Boolean);
+    uniqueTopics.forEach(topic => {
+        const opt = document.createElement('option');
+        opt.value = topic;
+        opt.textContent = topic;
+        subTopicSelect.appendChild(opt);
     });
 }
 
 // ==========================================
-// 5. KOMPRESI FOTO OTOMATIS
+// 5. KOMPRESI & PREVIEW FOTO UPLOAD
 // ==========================================
-function setupPhotoCompression() {
+function setupPhotoUpload() {
     const fileInput = document.getElementById('photoUploadInput');
     const preview = document.getElementById('photoPreview');
     const placeholder = document.getElementById('uploadPlaceholder');
     const removeBtn = document.getElementById('removePhotoBtn');
 
-    fileInput.addEventListener('change', function(e) {
+    fileInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
 
@@ -303,23 +364,16 @@ function setupPhotoCompression() {
             const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
-                const MAX_WIDTH = 800;
-                let width = img.width;
-                let height = img.height;
+                const MAX_WIDTH = 900;
+                const scaleSize = MAX_WIDTH / img.width;
+                canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
+                canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height;
 
-                if (width > MAX_WIDTH) {
-                    height *= MAX_WIDTH / width;
-                    width = MAX_WIDTH;
-                }
-                canvas.width = width;
-                canvas.height = height;
                 const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, width, height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-                state.compressedPhotoBase64 = dataUrl;
-
-                preview.src = dataUrl;
+                state.compressedPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+                preview.src = state.compressedPhotoBase64;
                 preview.classList.remove('hidden');
                 placeholder.classList.add('hidden');
                 removeBtn.classList.remove('hidden');
@@ -351,16 +405,19 @@ document.getElementById('activityForm').addEventListener('submit', async functio
     submitBtn.innerHTML = `<div class="loader mr-2"></div> Menyimpan Data...`;
 
     const timeMeta = getTimeMetadata();
+    const kelas = document.getElementById('classSelect').value;
     const namaAnak = document.getElementById('childSearchInput').value.trim();
     
-    // Cari NIS otomatis dari master students jika cocok
+    // Pastikan NIS terisi dari master students berdasarkan Kelas + Nama
     let nis = document.getElementById('selectedChildNis').value.trim();
     if (!nis) {
-        const foundStudent = state.students.find(s => s.nama.toLowerCase() === namaAnak.toLowerCase());
+        const foundStudent = state.students.find(s => 
+            s.nama.toLowerCase() === namaAnak.toLowerCase() && (!kelas || s.kelas === kelas)
+        );
         nis = foundStudent ? foundStudent.nis : "NONIS";
     }
 
-    const kelas = document.getElementById('classSelect').value;
+    const subTopic = document.getElementById('subTopicSelect').value;
     const kegiatan = document.getElementById('activityNameInput').value.trim();
     const catatan = document.getElementById('teacherNotesInput').value.trim();
 
@@ -375,6 +432,7 @@ document.getElementById('activityForm').addEventListener('submit', async functio
         nis: nis,
         namaAnak: namaAnak,
         kelas: kelas,
+        subTopic: subTopic,
         kegiatan: kegiatan,
         catatan: catatan,
         photoBase64: state.compressedPhotoBase64 || ''
@@ -493,6 +551,7 @@ function renderDashboardTable(dataList) {
                 </div>
             </td>
             <td class="py-3.5 px-4 align-top max-w-xs">
+                ${row.subTopic ? `<span class="inline-block text-[10px] font-bold uppercase tracking-wide text-indigo-600 bg-indigo-50 px-1.5 py-0.5 rounded mb-1">${row.subTopic}</span>` : ''}
                 <div class="font-semibold text-slate-800 text-xs mb-0.5">${row.kegiatan}</div>
                 <p class="text-xs text-slate-600 line-clamp-2">${row.catatan}</p>
             </td>
@@ -558,6 +617,7 @@ function renderChildTimeline() {
                         <span class="font-semibold text-blue-600">${item.tanggal || item.timestamp}</span>
                         ${item.kodeKegiatan ? `<span class="font-mono text-[10px] bg-blue-50 text-blue-700 px-1.5 py-0.5 rounded">${item.kodeKegiatan}</span>` : `<span>${item.semester}</span>`}
                     </div>
+                    ${item.subTopic ? `<span class="inline-block text-[10px] font-bold uppercase tracking-wide text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded mb-1">${item.subTopic}</span>` : ''}
                     <h4 class="font-bold text-slate-800 text-sm mb-1.5">${item.kegiatan}</h4>
                     <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">"${item.catatan}"</p>
                 </div>
@@ -590,7 +650,7 @@ function generateRaportPrompt() {
 
     const kelas = filtered[0].kelas;
     const daftarCatatan = filtered.map((item, idx) => 
-        `${idx + 1}. [${item.tanggal || item.timestamp}] Kegiatan: ${item.kegiatan}\n   Catatan Guru: ${item.catatan}`
+        `${idx + 1}. [${item.tanggal || item.timestamp}]${item.subTopic ? ` [Tema/Sub-Topic: ${item.subTopic}]` : ''} Kegiatan: ${item.kegiatan}\n   Catatan Guru: ${item.catatan}`
     ).join('\n\n');
 
     const promptText = `Buatkan narasi laporan perkembangan (raport) siswa Taman Kanak-Kanak (TK) yang hangat, positif, memotivasi, dan sesuai dengan Kurikulum Merdeka berdasarkan data observasi harian berikut:
