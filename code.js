@@ -1,7 +1,7 @@
 /**
  * BACKEND GOOGLE APPS SCRIPT - JURNAL KEGIATAN SISWA TK (SISTEM 3 SHEET)
- * 1. DataSiswa       : Master NIS, Nama Anak, dan Kelas
- * 2. DaftarKegiatan  : Master Daftar Kegiatan Harian
+ * 1. DataSiswa       : Kelas | NIS | Nama
+ * 2. DaftarKegiatan  : Sub_Topic | Nama_Kegiatan
  * 3. DataKegiatan    : Hasil Pencatatan + Link Foto Auto-Rename
  */
 
@@ -11,7 +11,7 @@ const SHEET_MASTER_KEGIATAN = "DaftarKegiatan";
 const DRIVE_FOLDER_NAME = "Foto_Kegiatan_Siswa_TK";
 
 /**
- * Jalankan fungsi ini SEKALI di editor Apps Script untuk membuat 3 tab sheet otomatis.
+ * Jalankan fungsi ini SEKALI di editor Apps Script jika belum membuat 3 tab sheet.
  */
 function setupSpreadsheet() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -22,7 +22,7 @@ function setupSpreadsheet() {
     sheetKegiatan = ss.insertSheet(SHEET_KEGIATAN);
   }
   const headersKegiatan = [
-    "Timestamp", "NIS", "Nama Anak", "Kelas", "Kegiatan", 
+    "Timestamp", "NIS", "Nama Anak", "Kelas", "Sub Topic", "Kegiatan", 
     "Catatan Guru", "Link Foto", "Semester", "Tanggal", 
     "Jam", "Bulan", "Tahun", "Kode Kegiatan"
   ];
@@ -30,17 +30,16 @@ function setupSpreadsheet() {
   sheetKegiatan.getRange(1, 1, 1, headersKegiatan.length).setFontWeight("bold").setBackground("#2563eb").setFontColor("#ffffff");
   sheetKegiatan.setFrozenRows(1);
 
-  // 2. Setup Sheet Master Siswa (DataSiswa)
+  // 2. Setup Sheet Master Siswa (DataSiswa) - Sesuai Struktur: Kelas | NIS | Nama
   let sheetSiswa = ss.getSheetByName(SHEET_SISWA);
   if (!sheetSiswa) {
     sheetSiswa = ss.insertSheet(SHEET_SISWA);
-    const headersSiswa = ["NIS", "Nama Anak", "Kelas"];
+    const headersSiswa = ["Kelas", "NIS", "Nama"];
     const sampleSiswa = [
-      ["202601", "Aisyah Putri", "TK A - Bintang"],
-      ["202602", "Arka Pratama", "TK B - Matahari"],
-      ["202603", "Bima Sakti", "TK A - Bulan"],
-      ["202604", "Cinta Kirana", "TK B - Pelangi"],
-      ["202605", "Daffa Alfarizi", "Kelompok Bermain (KB)"]
+      ["A1-Helper-Class", "1001", "ALSHAFA PUTRI MISHA"],
+      ["A1-Helper-Class", "1002", "AQILA NEIRA MAHESWARI"],
+      ["A2-Honest-Class", "1014", "AATHAR MAHER ASKARI"],
+      ["A3-Polite-Class", "1027", "ALMEERA ZHIFARA AZIZAH"]
     ];
     sheetSiswa.getRange(1, 1, 1, headersSiswa.length).setValues([headersSiswa]);
     sheetSiswa.getRange(1, 1, 1, headersSiswa.length).setFontWeight("bold").setBackground("#0284c7").setFontColor("#ffffff");
@@ -48,23 +47,20 @@ function setupSpreadsheet() {
     sheetSiswa.setFrozenRows(1);
   }
 
-  // 3. Setup Sheet Master Daftar Kegiatan (DaftarKegiatan)
+  // 3. Setup Sheet Master Daftar Kegiatan (DaftarKegiatan) - Sub_Topic | Nama_Kegiatan
   let sheetMasterKeg = ss.getSheetByName(SHEET_MASTER_KEGIATAN);
   if (!sheetMasterKeg) {
     sheetMasterKeg = ss.insertSheet(SHEET_MASTER_KEGIATAN);
-    const headersMasterKeg = ["Nama Kegiatan"];
+    const headersMasterKeg = ["Sub_Topic", "Nama_Kegiatan"];
     const sampleKegiatan = [
-      ["Menyusun Balok Menara"],
-      ["Melukis dengan Jari (Finger Painting)"],
-      ["Mewarnai Gambar Pemandangan"],
-      ["Bermain Peran & Bercerita"],
-      ["Senam Ceria Pagi"],
-      ["Menghitung Benda di Sekitar"],
-      ["Praktik Mencuci Tangan & Gosok Gigi"]
+      ["Day And Night Around Me", "a. Kartu Sorot Siang & Malam"],
+      ["Day And Night Around Me", "b. Gores Bintang Garam Gelap"],
+      ["Sky Full Wonder", "a. Teropong Kata Langit"],
+      ["All About Plants", "a. Detektif Bagian Tanaman"]
     ];
     sheetMasterKeg.getRange(1, 1, 1, headersMasterKeg.length).setValues([headersMasterKeg]);
     sheetMasterKeg.getRange(1, 1, 1, headersMasterKeg.length).setFontWeight("bold").setBackground("#0d9488").setFontColor("#ffffff");
-    sheetMasterKeg.getRange(2, 1, sampleKegiatan.length, 1).setValues(sampleKegiatan);
+    sheetMasterKeg.getRange(2, 1, sampleKegiatan.length, 2).setValues(sampleKegiatan);
     sheetMasterKeg.setFrozenRows(1);
   }
 }
@@ -83,36 +79,40 @@ function generateActivityCode() {
 }
 
 /**
- * Membaca seluruh data: Master Siswa, Master Kegiatan, dan Hasil Pencatatan
+ * Membaca seluruh data: Master Siswa (Kelas | NIS | Nama), Master Kegiatan, dan Hasil Pencatatan
  */
 function doGet(e) {
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     
-    // 1. Ambil Master Siswa
+    // 1. Ambil Master Siswa (Kolom A: Kelas, Kolom B: NIS, Kolom C: Nama)
     const students = [];
     const sheetSiswa = ss.getSheetByName(SHEET_SISWA);
     if (sheetSiswa && sheetSiswa.getLastRow() > 1) {
       const rowsSiswa = sheetSiswa.getDataRange().getValues();
       for (let i = 1; i < rowsSiswa.length; i++) {
-        if (rowsSiswa[i][1]) {
+        // Pastikan kolom Nama (index 2) tidak kosong
+        if (rowsSiswa[i][2]) {
           students.push({
-            nis: String(rowsSiswa[i][0] || "NONIS").trim(),
-            nama: String(rowsSiswa[i][1]).trim(),
-            kelas: String(rowsSiswa[i][2] || "").trim()
+            kelas: String(rowsSiswa[i][0] || "").trim(),
+            nis: String(rowsSiswa[i][1] || "NONIS").trim(),
+            nama: String(rowsSiswa[i][2]).trim()
           });
         }
       }
     }
 
-    // 2. Ambil Master Daftar Kegiatan
+    // 2. Ambil Master Daftar Kegiatan (Kolom A: Sub_Topic, Kolom B: Nama_Kegiatan)
     const activities = [];
     const sheetMasterKeg = ss.getSheetByName(SHEET_MASTER_KEGIATAN);
     if (sheetMasterKeg && sheetMasterKeg.getLastRow() > 1) {
       const rowsKeg = sheetMasterKeg.getDataRange().getValues();
       for (let i = 1; i < rowsKeg.length; i++) {
-        if (rowsKeg[i][0]) {
-          activities.push(String(rowsKeg[i][0]).trim());
+        if (rowsKeg[i][0] && rowsKeg[i][1]) {
+          activities.push({
+            subTopic: String(rowsKeg[i][0]).trim(),
+            namaKegiatan: String(rowsKeg[i][1]).trim()
+          });
         }
       }
     }
@@ -130,15 +130,16 @@ function doGet(e) {
           nis: String(row[1] || "NONIS"),
           namaAnak: row[2],
           kelas: row[3],
-          kegiatan: row[4],
-          catatan: row[5],
-          linkFoto: row[6],
-          semester: row[7],
-          tanggal: row[8] || "",
-          jam: row[9] || "",
-          bulan: row[10] || "",
-          tahun: row[11] || "",
-          kodeKegiatan: row[12] || ""
+          subTopic: row[4] || "",
+          kegiatan: row[5],
+          catatan: row[6],
+          linkFoto: row[7],
+          semester: row[8],
+          tanggal: row[9] || "",
+          jam: row[10] || "",
+          bulan: row[11] || "",
+          tahun: row[12] || "",
+          kodeKegiatan: row[13] || ""
         });
       }
     }
@@ -192,6 +193,7 @@ function doPost(e) {
       nisSiswa,
       payload.namaAnak,
       payload.kelas,
+      payload.subTopic || "",
       payload.kegiatan,
       payload.catatan,
       photoUrl,
@@ -236,7 +238,7 @@ function saveImageToDrive(base64Data, nis, namaAnak, kegiatan, kodeKegiatan) {
   
   const cleanNis = String(nis).trim().replace(/[^a-zA-Z0-9-]/g, "");
   const cleanNama = String(namaAnak).trim().replace(/[^a-zA-Z0-9]+/g, "_");
-  const cleanKegiatan = String(kegiatan).trim().replace(/[^a-zA-Z0-9]+/g, "_").substring(0, 25);
+  const cleanKegiatan = String(kegiatan).trim().replace(/[^a-zA-Z0-9]+/g, "_").substring(0, 30);
   
   const fileName = `${cleanNis}_${cleanNama}_${cleanKegiatan}_${kodeKegiatan}.jpg`;
   
