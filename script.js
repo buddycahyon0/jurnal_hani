@@ -123,7 +123,8 @@ function setupStudentDropdown() {
     const clearBtn = document.getElementById('clearChildSearch');
 
     // Saat Kelas diganti, reset nama anak & langsung tampilkan daftar siswa di kelas tersebut
-    classSelect.addEventListener('change', () => {
+    classSelect.addEventListener('change', (e) => {
+        e.stopPropagation();
         input.value = '';
         nisInput.value = '';
         nisBadge.classList.add('hidden');
@@ -132,8 +133,11 @@ function setupStudentDropdown() {
         if (classSelect.value) {
             input.placeholder = `Pilih atau cari siswa di ${classSelect.value}...`;
             renderStudents('');
-            list.classList.remove('hidden');
-            input.focus();
+            // Beri jeda 50ms agar tidak langsung tertutup oleh document click listener
+            setTimeout(() => {
+                list.classList.remove('hidden');
+                input.focus();
+            }, 50);
         } else {
             input.placeholder = 'Pilih Kelas dulu, lalu cari nama anak...';
             list.classList.add('hidden');
@@ -142,18 +146,19 @@ function setupStudentDropdown() {
 
     function renderStudents(filterText = '') {
         list.innerHTML = '';
-        const selectedClass = classSelect.value;
-        const query = filterText.toLowerCase();
+        const selectedClass = classSelect.value.trim();
+        const query = filterText.toLowerCase().trim();
 
-        // Filter siswa berdasarkan Kelas yang dipilih (jika kelas sudah dipilih) + teks pencarian
+        // Filter siswa berdasarkan Kelas yang dipilih + teks pencarian
         const filtered = state.students.filter(s => {
-            const matchClass = !selectedClass || s.kelas === selectedClass;
-            const matchText = s.nama.toLowerCase().includes(query) || s.nis.toLowerCase().includes(query);
+            const studentClass = String(s.kelas || '').trim();
+            const matchClass = !selectedClass || studentClass === selectedClass;
+            const matchText = String(s.nama || '').toLowerCase().includes(query) || String(s.nis || '').toLowerCase().includes(query);
             return matchClass && matchText;
         });
 
         if (filtered.length === 0) {
-            list.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Siswa tidak ditemukan di kelas ini.</div>`;
+            list.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Siswa tidak ditemukan${selectedClass ? ` di kelas ${selectedClass}` : ''}.</div>`;
             return;
         }
 
@@ -167,7 +172,8 @@ function setupStudentDropdown() {
                 </div>
                 <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded">Pilih</span>
             `;
-            item.onclick = () => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
                 input.value = student.nama;
                 nisInput.value = student.nis;
                 nisBadge.textContent = `NIS: ${student.nis}`;
@@ -181,12 +187,18 @@ function setupStudentDropdown() {
 
                 list.classList.add('hidden');
                 clearBtn.classList.remove('hidden');
-            };
+            });
             list.appendChild(item);
         });
     }
 
     input.addEventListener('focus', () => {
+        renderStudents(input.value);
+        list.classList.remove('hidden');
+    });
+
+    input.addEventListener('click', (e) => {
+        e.stopPropagation();
         renderStudents(input.value);
         list.classList.remove('hidden');
     });
@@ -199,7 +211,8 @@ function setupStudentDropdown() {
         clearBtn.classList.toggle('hidden', input.value === '');
     });
 
-    clearBtn.addEventListener('click', () => {
+    clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         input.value = '';
         nisInput.value = '';
         nisBadge.classList.add('hidden');
@@ -209,7 +222,7 @@ function setupStudentDropdown() {
     });
 
     document.addEventListener('click', (e) => {
-        if (!input.contains(e.target) && !list.contains(e.target)) {
+        if (!input.contains(e.target) && !list.contains(e.target) && !classSelect.contains(e.target)) {
             list.classList.add('hidden');
         }
     });
