@@ -1,7 +1,7 @@
 // ==========================================
 // KONFIGURASI UTAMA (TEMPEL URL WEB APP DI SINI)
 // ==========================================
-const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzOvUpcwqzZOiNN3QjrQUzgpY0Na65Ykjmds2lDqFrxZ-dwAUavzGf7Cqj3zjlZKlcbog/exec"; // <-- Contoh: "https://script.google.com/macros/s/AKfycbx.../exec"
+const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzsH3b53rMbrN41pqnSMbk_LamvgllUEp7BaW7CpM7S_Uqx9_q6_Y0KevSOArSFipOQ/exec"; // <-- Contoh: "https://script.google.com/macros/s/AKfycbx.../exec"
 
 // Data Cadangan (hanya dipakai jika GAS_WEB_APP_URL masih kosong / mode simulasi)
 const FALLBACK_STUDENTS = [
