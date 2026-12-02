@@ -687,27 +687,34 @@ function generateRaportPrompt() {
     }
 
     const kelas = filtered[0].kelas;
+    const jumlahKegiatan = filtered.length;
     const daftarCatatan = filtered.map((item, idx) => 
-        `${idx + 1}. [${item.tanggal || item.timestamp}]${item.subTopic ? ` [Tema/Sub-Topic: ${item.subTopic}]` : ''} Kegiatan: ${item.kegiatan}\n   Catatan Guru: ${item.catatan}`
+        `${idx + 1}. Nama Kegiatan: ${item.kegiatan}${item.subTopic ? ` (Sub-Topic: ${item.subTopic})` : ''}\n   Tanggal: ${item.tanggal || item.timestamp}\n   Catatan Observasi Guru: ${item.catatan}`
     ).join('\n\n');
 
-    const promptText = `Buatkan narasi laporan perkembangan (raport) siswa Taman Kanak-Kanak (TK) yang hangat, positif, memotivasi, dan sesuai dengan Kurikulum Merdeka berdasarkan data observasi harian berikut:
+    const promptText = `Tolong buatkan narasi raport untuk masing-masing kegiatan anak TK berikut ini berdasarkan catatan observasi guru.
 
 Nama Siswa: ${childName}
 Kelas: ${kelas}
 Periode: ${semester}
+Total Kegiatan: ${jumlahKegiatan} kegiatan
 
-Catatan Observasi Kegiatan Harian:
+Daftar Kegiatan & Catatan Guru:
 ${daftarCatatan}
 
-Instruksi Penyusunan Narasi Raport:
-1. Kelompokkan perkembangan anak ke dalam 3 elemen capaian pembelajaran PAUD: (a) Nilai Agama dan Budi Pekerti, (b) Jati Diri, serta (c) Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni.
-2. Gunakan bahasa yang santun, mengapresiasi pencapaian anak, dan mudah dipahami oleh orang tua.
-3. Berikan saran singkat yang positif untuk stimulasi lanjutan di rumah bersama orang tua.`;
+Aturan Penulisan Narasi:
+1. Buat narasi terpisah untuk MASING-MASING kegiatan di atas (jika ada ${jumlahKegiatan} kegiatan, maka hasilkan ${jumlahKegiatan} narasi secara berurutan).
+2. Panjang setiap narasi MAKSIMAL 50 kata per kegiatan.
+3. Gaya bahasa bebas, mengalir alami, hangat, dan tidak kaku.
+4. Di akhir setiap narasi, sertakan kalimat singkat mengenai tujuan atau manfaat perkembangan dari kegiatan tersebut bagi anak.
+
+Contoh gaya penulisan yang diharapkan:
+Nama Kegiatan: MENCOCOKAN JUMLAH HATI DAN ANGKANYA
+Narasi: Dalam kegiatan Mencocokkan Jumlah Hati dan Angkanya, Khalisa menghitung satu per satu gambar hati di dalam kartu dengan teliti. Setelah menemukan jumlahnya sebanyak tujuh buah, ia mencari kepingan angka 7 secara tepat. Aktivitas ini melatih ketelitian berhitung serta menghubungkan jumlah benda dengan lambang bilangan.`;
 
     textarea.value = promptText;
     resultBox.classList.remove('hidden');
-    showToast('Bahan narasi raport berhasil disusun!', 'success');
+    showToast(`Prompt untuk ${jumlahKegiatan} kegiatan berhasil disusun!`, 'success');
 }
 
 function copyRaportText() {
