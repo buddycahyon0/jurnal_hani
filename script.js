@@ -503,7 +503,19 @@ async function fetchDataFromSheet(silent = false) {
         const response = await fetch(`${state.gasUrl}?action=read`);
         const res = await response.json();
         if (res.status === 'success') {
-            state.students = res.students || [];
+            // Normalisasi & Auto-Fix jika kolom Kelas & Nama tertukar dari deployment lama
+            state.students = (res.students || []).map(s => {
+                let k = String(s.kelas || '').trim();
+                let n = String(s.nama || '').trim();
+                let nis = String(s.nis || '').trim();
+
+                // Jika 'nama' berisi format kelas (misal "A1-Helper-Class") dan 'kelas' berisi nama orang
+                if (n.toLowerCase().includes('class') && !k.toLowerCase().includes('class')) {
+                    [k, n] = [n, k];
+                }
+                return { kelas: k, nis: nis, nama: n };
+            });
+
             state.activities = res.activities || [];
             state.records = (res.data || []).reverse();
             
