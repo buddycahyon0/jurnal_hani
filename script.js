@@ -236,13 +236,16 @@ function setupActivityDropdown() {
     const input = document.getElementById('activityNameInput');
     const list = document.getElementById('activityDropdownList');
 
-    subTopicSelect.addEventListener('change', () => {
+    subTopicSelect.addEventListener('change', (e) => {
+        e.stopPropagation();
         input.value = '';
         if (subTopicSelect.value) {
             input.placeholder = `Pilih kegiatan di "${subTopicSelect.value}"...`;
             renderActivities('');
-            list.classList.remove('hidden');
-            input.focus();
+            setTimeout(() => {
+                list.classList.remove('hidden');
+                input.focus();
+            }, 50);
         } else {
             input.placeholder = 'Pilih Sub Topic dulu, lalu pilih kegiatan...';
             list.classList.add('hidden');
@@ -251,17 +254,19 @@ function setupActivityDropdown() {
 
     function renderActivities(filterText = '') {
         list.innerHTML = '';
-        const selectedTopic = subTopicSelect.value;
-        const query = filterText.toLowerCase();
+        const selectedTopic = subTopicSelect.value.trim().toLowerCase();
+        const query = filterText.toLowerCase().trim();
 
         const filtered = state.activities.filter(item => {
-            const matchTopic = !selectedTopic || item.subTopic === selectedTopic;
-            const matchText = item.namaKegiatan.toLowerCase().includes(query);
+            const itemTopic = String(item.subTopic || '').trim().toLowerCase();
+            const itemKeg = String(item.namaKegiatan || '').trim();
+            const matchTopic = !selectedTopic || itemTopic === selectedTopic;
+            const matchText = itemKeg.toLowerCase().includes(query);
             return matchTopic && matchText;
         });
 
         if (filtered.length === 0) {
-            list.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Tidak ada kegiatan di daftar. Ketik langsung jika ingin membuat kegiatan baru.</div>`;
+            list.innerHTML = `<div class="p-3 text-xs text-slate-500 text-center">Tidak ada kegiatan di daftar (${state.activities.length} total master). Ketik langsung jika ingin membuat kegiatan baru.</div>`;
             return;
         }
 
@@ -272,18 +277,26 @@ function setupActivityDropdown() {
                 <span class="font-medium">${itemObj.namaKegiatan}</span>
                 ${!selectedTopic ? `<span class="text-[10px] text-slate-400">${itemObj.subTopic}</span>` : ''}
             `;
-            item.onclick = () => {
+            item.addEventListener('click', (e) => {
+                e.stopPropagation();
                 input.value = itemObj.namaKegiatan;
                 if (!subTopicSelect.value && itemObj.subTopic) {
+                    ensureOptionExists(subTopicSelect, itemObj.subTopic);
                     subTopicSelect.value = itemObj.subTopic;
                 }
                 list.classList.add('hidden');
-            };
+            });
             list.appendChild(item);
         });
     }
 
     input.addEventListener('focus', () => {
+        renderActivities(input.value);
+        list.classList.remove('hidden');
+    });
+
+    input.addEventListener('click', (e) => {
+        e.stopPropagation();
         renderActivities(input.value);
         list.classList.remove('hidden');
     });
@@ -294,7 +307,7 @@ function setupActivityDropdown() {
     });
 
     document.addEventListener('click', (e) => {
-        if (!input.contains(e.target) && !list.contains(e.target)) {
+        if (!input.contains(e.target) && !list.contains(e.target) && !subTopicSelect.contains(e.target)) {
             list.classList.add('hidden');
         }
     });
