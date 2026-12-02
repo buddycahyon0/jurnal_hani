@@ -2,7 +2,7 @@
 "name": "Jurnal Hani — TKIT Puzzle",
 "short_name": "Jurnal Hani",
 "description": "Aplikasi pencatatan kegiatan harian dan perkembangan siswa TKIT Puzzle terintegrasi Google Sheets.",
-"version": "1.0.6",
+"version": "1.0.7",
 "start_url": "./index.html",
 "display": "standalone",
 "background_color": "#2563eb",
